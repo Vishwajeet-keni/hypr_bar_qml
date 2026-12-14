@@ -14,9 +14,17 @@ Rectangle {
     property bool showMuteAction: false
     property bool enabled: true
     property bool dragging: trackMa.pressed
+    property real _wheelTarget: -1
 
     signal valueChangedByUser(real newValue)
     signal muteToggled()
+
+    Timer {
+        id: wheelSyncTimer
+        interval: 150
+        repeat: false
+        onTriggered: slider._wheelTarget = -1
+    }
 
     property real displayedValue: muted ? 0.0 : Math.max(0.0, Math.min(1.0, value))
     Behavior on displayedValue {
@@ -37,6 +45,8 @@ Rectangle {
 
     function applyPointer(mouseX) {
         if (!slider.enabled) return
+        wheelSyncTimer.stop()
+        slider._wheelTarget = -1
         const halfH = slider.height / 2
         const usable = Math.max(1, slider.width - slider.height)
         const raw = (mouseX - halfH) / usable
@@ -46,11 +56,19 @@ Rectangle {
 
     WheelHandler {
         enabled: slider.enabled
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: (event) => {
-            const delta = event.angleDelta.y > 0 ? 0.05 : -0.05
-            const base = slider.muted ? 0.0 : slider.value
-            const next = Math.max(slider.minValue, Math.min(1.0, base + delta))
+            const rawY = event.angleDelta.y !== 0 ? event.angleDelta.y : event.pixelDelta.y * 2
+            if (rawY === 0) return
+            const step = (rawY / 120.0) * 0.05
+            const base = (wheelSyncTimer.running && slider._wheelTarget >= 0)
+                ? slider._wheelTarget
+                : (slider.muted ? 0.0 : slider.value)
+            const next = Math.max(slider.minValue, Math.min(1.0, base + step))
+            slider._wheelTarget = next
+            wheelSyncTimer.restart()
             slider.valueChangedByUser(next)
+            event.accepted = true
         }
     }
 

@@ -59,7 +59,14 @@ PopupWindow {
     implicitHeight: surfaceHeight
     visible: open || glassCard.opacity > 0.001 || openAnim.running || closeAnim.running
     color: "transparent"
-    mask: Region { item: glassCard }
+    // Do not bind Region.item to glassCard directly: Scale/Translate in transform shrinks the Wayland input mask
+    mask: Region {
+        x: Math.round(glassCard.x)
+        y: Math.round(glassCard.y)
+        width: root.open ? Math.ceil(glassCard.width) : 0
+        height: root.open ? Math.ceil(glassCard.height) : 0
+        radius: Math.round(glassCard.radius)
+    }
 
     Component { id: mainComp; MenuMainCard {} }
     Component { id: wifiComp; WifiCard {} }
