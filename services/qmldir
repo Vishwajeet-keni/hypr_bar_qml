@@ -1,0 +1,6 @@
+Poller 1.0 Poller.qml
+singleton SystemStatsService 1.0 SystemStatsService.qml
+singleton PowerService 1.0 PowerService.qml
+singleton NetworkService 1.0 NetworkService.qml
+singleton BluetoothService 1.0 BluetoothService.qml
+singleton DeviceControlService 1.0 DeviceControlService.qml

@@ -18,16 +18,37 @@ QtObject {
     readonly property color glassBg: Qt.rgba(1, 1, 1, 0.08)
     readonly property color glassBorder: Qt.rgba(1, 1, 1, 0.18)
 
+    // Unified Dark Frosted Glass palette (1x display tuned)
+    readonly property color menuGlassBg: Qt.rgba(0.05, 0.055, 0.075, 0.42)
+    readonly property color menuSurfaceBg: Qt.rgba(1, 1, 1, 0.065)
+    readonly property color menuSurfaceHoverBg: Qt.rgba(1, 1, 1, 0.13)
+    readonly property color menuSurfaceActiveBg: Qt.rgba(1, 1, 1, 0.18)
+    readonly property color menuBorder: Qt.rgba(1, 1, 1, 0.28)
+    readonly property color menuInnerBorder: Qt.rgba(1, 1, 1, 0.16)
+    readonly property color menuInnerActiveBorder: Qt.rgba(1, 1, 1, 0.34)
+    readonly property color menuTextPrimary: "#F5F5F7"
+    readonly property color menuTextMuted: "#B0B3BA"
+    readonly property color menuTextTertiary: "#767982"
+    readonly property color macBlue: "#0A84FF"
+    readonly property color macBlueHover: "#409CFF"
+    readonly property color macGreen: "#30D158"
+    readonly property color macRed: "#FF453A"
+
     // ── Catppuccin Mocha palette ──
     readonly property color accentMauve: "#cba6f7"
     readonly property color accentBlue: "#1793d1"
     readonly property color textPrimary: "whitesmoke"
     readonly property color textMuted: Qt.rgba(0.804, 0.839, 0.957, 0.55)
     readonly property color bgDark: "#11111b"
+    readonly property color danger: "#FF453A"
+    readonly property color success: "#30D158"
+    readonly property color warning: "#FFD60A"
 
     // Battery Colour theme
+    readonly property color batteryCritical: "#D9534F" // muted brick red
+
     function batteryColor(critical, charging, powerProfile) {
-        if (critical) return "#D9534F"        // muted brick red - overrides everything else
+        if (critical) return batteryCritical  // overrides everything else
         if (charging) return "#7FB069"        // soft sage green
 
         switch (powerProfile) {
