@@ -22,7 +22,14 @@ PopupWindow {
     implicitHeight: cardHeight + edgeMargin * 2
     visible: AppState.calendarOpen || glassCard.opacity > 0.001 || openAnim.running || closeAnim.running
     color: "transparent"
-    mask: Region { item: glassCard }
+    // Do not bind Region.item to glassCard directly: Scale/Translate in transform shrinks the Wayland input mask
+    mask: Region {
+        x: Math.round(glassCard.x)
+        y: Math.round(glassCard.y)
+        width: AppState.calendarOpen ? glassCard.width : 0
+        height: AppState.calendarOpen ? glassCard.height : 0
+        radius: Math.round(glassCard.radius)
+    }
 
     readonly property var now: new Date()
     property int viewYear: new Date().getFullYear()
