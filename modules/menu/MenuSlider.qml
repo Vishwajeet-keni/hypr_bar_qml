@@ -1,0 +1,164 @@
+import QtQuick
+import QtQuick.Layouts
+
+import "../../config"
+
+Rectangle {
+    id: slider
+
+    property string icon: ""
+    property string label: ""
+    property real value: 0.5
+    property real minValue: 0.0
+    property bool muted: false
+    property bool showMuteAction: false
+    property bool enabled: true
+    property bool dragging: trackMa.pressed
+
+    signal valueChangedByUser(real newValue)
+    signal muteToggled()
+
+    property real displayedValue: muted ? 0.0 : Math.max(0.0, Math.min(1.0, value))
+    Behavior on displayedValue {
+        enabled: !slider.dragging
+        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+    }
+
+    implicitHeight: 28
+    height: 28
+    radius: height / 2
+    color: Colors.menuSurfaceBg
+    border.color: (trackMa.containsMouse || trackMa.pressed) ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder
+    border.width: 1
+    opacity: enabled ? 1.0 : 0.5
+    clip: true
+
+    Behavior on border.color { ColorAnimation { duration: 130 } }
+
+    function applyPointer(mouseX) {
+        if (!slider.enabled) return
+        const halfH = slider.height / 2
+        const usable = Math.max(1, slider.width - slider.height)
+        const raw = (mouseX - halfH) / usable
+        const clamped = Math.max(slider.minValue, Math.min(1.0, raw))
+        slider.valueChangedByUser(clamped)
+    }
+
+    WheelHandler {
+        enabled: slider.enabled
+        onWheel: (event) => {
+            const delta = event.angleDelta.y > 0 ? 0.05 : -0.05
+            const base = slider.muted ? 0.0 : slider.value
+            const next = Math.max(slider.minValue, Math.min(1.0, base + delta))
+            slider.valueChangedByUser(next)
+        }
+    }
+
+    // Light label layer (visible over the unfilled dark glass track)
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        spacing: 6
+
+        Text {
+            text: slider.icon
+            color: slider.muted ? Colors.macRed : Colors.menuTextPrimary
+            font.family: "JetBrains Mono Nerd Font"
+            font.pixelSize: 11
+        }
+        Text {
+            text: slider.label
+            color: Colors.menuTextPrimary
+            font.family: "JetBrains Mono Nerd Font"
+            font.pixelSize: 11
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+        }
+        Text {
+            text: slider.muted ? "Mute" : (Math.round(slider.displayedValue * 100) + "%")
+            color: slider.muted ? Colors.macRed : Colors.menuTextMuted
+            font.family: "JetBrains Mono Nerd Font"
+            font.pixelSize: 10
+        }
+    }
+
+    // Frosted white fill pill with clipped dark inverse-contrast text
+    Item {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: slider.height + Math.max(0, slider.width - slider.height) * slider.displayedValue
+        clip: true
+
+        Rectangle {
+            width: parent.width
+            height: parent.height
+            radius: height / 2
+            color: slider.muted
+                ? Qt.rgba(1, 1, 1, 0.25)
+                : ((trackMa.containsMouse || trackMa.pressed) ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.78))
+            Behavior on color { ColorAnimation { duration: 120 } }
+        }
+
+        // Exact-width inverse dark text clipped to fill width
+        Item {
+            width: slider.width
+            height: slider.height
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                spacing: 6
+
+                Text {
+                    text: slider.icon
+                    color: "#1C1C1E"
+                    font.family: "JetBrains Mono Nerd Font"
+                    font.pixelSize: 11
+                }
+                Text {
+                    text: slider.label
+                    color: "#1C1C1E"
+                    font.family: "JetBrains Mono Nerd Font"
+                    font.pixelSize: 11
+                    font.bold: true
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                }
+                Text {
+                    text: slider.muted ? "Mute" : (Math.round(slider.displayedValue * 100) + "%")
+                    color: "#3A3A3C"
+                    font.family: "JetBrains Mono Nerd Font"
+                    font.pixelSize: 10
+                    font.bold: true
+                }
+            }
+        }
+    }
+
+    MouseArea {
+        id: trackMa
+        anchors.fill: parent
+        enabled: slider.enabled
+        hoverEnabled: true
+        preventStealing: true
+        cursorShape: slider.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onPressed: (mouse) => slider.applyPointer(mouse.x)
+        onPositionChanged: (mouse) => {
+            if (pressed) slider.applyPointer(mouse.x)
+        }
+    }
+
+    // Optional right-side mute click target over percentage readout
+    MouseArea {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 38
+        enabled: slider.showMuteAction && slider.enabled
+        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: slider.muteToggled()
+    }
+}

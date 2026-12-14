@@ -3,13 +3,36 @@ import QtQuick.Layouts
 
 import "../../assets"
 import "../../config"
+import "../../services"
 
 Item {
     id: root
     implicitWidth: row1.implicitWidth + 8
     implicitHeight: Vars.btnSize
 
-    readonly property bool hovered: ma.containsMouse
+    readonly property bool hovered: pillHover.hovered || ma.containsMouse
+
+    function updateAnchor() {
+        const p = root.mapToItem(null, 0, 0)
+        AppState.menuAnchorX = p.x
+        AppState.menuAnchorWidth = root.width
+        const iconCenter = menuIconText.mapToItem(null, menuIconText.width / 2, menuIconText.height / 2)
+        AppState.menuIconCenterX = iconCenter.x
+    }
+    onXChanged: updateAnchor()
+    onWidthChanged: updateAnchor()
+    Component.onCompleted: Qt.callLater(updateAnchor)
+
+    Connections {
+        target: root.parent
+        function onXChanged() { root.updateAnchor() }
+        function onWidthChanged() { root.updateAnchor() }
+    }
+
+    Connections {
+        target: menuIconText
+        function onXChanged() { root.updateAnchor() }
+    }
 
     // Single source of truth for the reveal motion - the width-grow and
     // the spacing-open animate in lockstep because they share these,
@@ -22,8 +45,8 @@ Item {
         id: rectangle1
         anchors.fill: parent
         radius: height / 2.5
-        color: root.hovered ? Colors.glassBg : "transparent"
-        border.color: root.hovered ? Colors.glassBorder : "transparent"
+        color: (root.hovered || AppState.anyMenuOpen) ? Colors.glassBg : "transparent"
+        border.color: (root.hovered || AppState.anyMenuOpen) ? Colors.glassBorder : "transparent"
         border.width: 1
         Behavior on color { ColorAnimation { duration: root.fadeDuration } }
         Behavior on border.color { ColorAnimation { duration: root.fadeDuration } }
@@ -47,14 +70,14 @@ Item {
                     anchors.centerIn: parent
                     spacing: 6
                     Text {
-                        text: "\uf1eb" // placeholder - wifi
-                        color: Colors.textPrimary
+                        text: NetworkService.wifiEnabled ? Icons.wifi : Icons.wifiOff
+                        color: NetworkService.wifiEnabled ? Colors.textPrimary : Colors.textMuted
                         font.family: "JetBrains Mono Nerd Font"
                         font.pixelSize: Vars.fontSm
                     }
                     Text {
-                        text: "\uf294" // placeholder - bluetooth
-                        color: Colors.textPrimary
+                        text: BluetoothService.powered ? Icons.bluetooth : Icons.bluetoothOff
+                        color: BluetoothService.powered ? Colors.textPrimary : Colors.textMuted
                         font.family: "JetBrains Mono Nerd Font"
                         font.pixelSize: Vars.fontSm
                     }
@@ -62,10 +85,22 @@ Item {
             }
 
             Text {
+                id: menuIconText
                 text: Icons.menu
-                color: AppState.menuOpen ? Colors.accentMauve : Colors.textPrimary
+                color: AppState.anyMenuOpen ? Colors.accentMauve : Colors.textPrimary
                 font.family: "JetBrains Mono Nerd Font"
                 font.pixelSize: Vars.fontBase + 3
+            }
+        }
+    }
+
+    HoverHandler {
+        id: pillHover
+        onHoveredChanged: {
+            if (hovered) {
+                AppState.cancelMenuClose()
+            } else {
+                AppState.scheduleMenuClose()
             }
         }
     }
@@ -75,14 +110,9 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: AppState.menuOpen = true
-        onExited: closeTimer.restart()
-        onEntered: closeTimer.stop()
-    }
-
-    Timer {
-        id: closeTimer
-        interval: 300
-        onTriggered: AppState.menuOpen = false
+        onClicked: {
+            root.updateAnchor()
+            AppState.toggleMainMenu()
+        }
     }
 }
