@@ -18,15 +18,17 @@ PopupWindow {
     readonly property bool open: AppState.anyMenuOpen
     readonly property int cardPad: 10
     readonly property int maxCardWidth: 256
-    readonly property int maxCardHeight: 332
+    readonly property int maxCardHeight: 356
     readonly property int edgeMargin: 24
-    readonly property int surfaceWidth: maxCardWidth + edgeMargin * 2
+    readonly property int screenEdgePad: Math.min(2, Vars.barSideMargin)
+    readonly property int surfaceWidth: maxCardWidth + edgeMargin + screenEdgePad
     readonly property int surfaceHeight: maxCardHeight + edgeMargin * 2
     readonly property int barWidth: anchorWindow ? anchorWindow.width : 1920
     readonly property int barHeight: anchorWindow ? anchorWindow.height : 22
     readonly property real iconScreenX: AppState.menuIconCenterX > 0
         ? AppState.menuIconCenterX
         : (AppState.menuAnchorX + AppState.menuAnchorWidth / 2)
+    readonly property bool anchorLeft: iconScreenX < barWidth / 2
 
     readonly property Item activeView: stackView.currentItem
     readonly property string activeError: {
@@ -38,15 +40,24 @@ PopupWindow {
         }
     }
 
-    // Right-align glassCard under the Menu button; fixed surface prevents Wayland resize jitter
-    readonly property int computedAnchorX: Math.max(
+    // Dynamically pin glassCard to the bar's left or right edge (8px from screen via Vars.barSideMargin)
+    // depending on where Menu_btn sits, with only a 2px popup overhang so Wayland SlideX never shifts it.
+    readonly property int targetLeftX: Math.max(
         0,
-        Math.min(barWidth - surfaceWidth + 8, Math.round(iconScreenX - surfaceWidth + edgeMargin + 18))
+        Math.min(barWidth - maxCardWidth, Math.round(AppState.menuAnchorX - Vars.barSideMargin))
     )
+    readonly property int targetRightX: Math.min(
+        barWidth,
+        Math.max(maxCardWidth, Math.round(AppState.menuAnchorX + AppState.menuAnchorWidth + Vars.barSideMargin))
+    )
+    readonly property int computedAnchorX: anchorLeft
+        ? (targetLeftX - screenEdgePad)
+        : (targetRightX + screenEdgePad - surfaceWidth)
 
+    readonly property real glassCardBarX: computedAnchorX + glassCard.x
     readonly property real originX: Math.max(
         18,
-        Math.min(glassCard.width - 18, iconScreenX - (computedAnchorX + surfaceWidth - edgeMargin - glassCard.width))
+        Math.min(glassCard.width - 18, iconScreenX - glassCardBarX)
     )
 
     anchor.window: anchorWindow
@@ -116,7 +127,7 @@ PopupWindow {
                     cardScale.yScale = 0.35
                     glassCard.yOffset = -14
                     glassCard.opacity = 0.0
-                    glassCard.radius = 28
+                    glassCard.radius = 30
                 }
                 root.syncRoute(target, !wasVisible)
                 openAnim.restart()
@@ -153,7 +164,7 @@ PopupWindow {
         NumberAnimation { target: cardScale; property: "yScale"; to: 1.0; duration: 340; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
         NumberAnimation { target: glassCard; property: "yOffset"; to: 0; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0] }
         NumberAnimation { target: glassCard; property: "opacity"; to: 1.0; duration: 240; easing.type: Easing.OutCubic }
-        NumberAnimation { target: glassCard; property: "radius"; to: 18; duration: 320; easing.type: Easing.OutCubic }
+        NumberAnimation { target: glassCard; property: "radius"; to: 22; duration: 320; easing.type: Easing.OutCubic }
     }
 
     ParallelAnimation {
@@ -162,27 +173,26 @@ PopupWindow {
         NumberAnimation { target: cardScale; property: "yScale"; to: 0.50; duration: 190; easing.type: Easing.InCubic }
         NumberAnimation { target: glassCard; property: "yOffset"; to: -12; duration: 190; easing.type: Easing.InQuad }
         NumberAnimation { target: glassCard; property: "opacity"; to: 0.0; duration: 180; easing.type: Easing.InCubic }
-        NumberAnimation { target: glassCard; property: "radius"; to: 28; duration: 190; easing.type: Easing.InCubic }
+        NumberAnimation { target: glassCard; property: "radius"; to: 30; duration: 190; easing.type: Easing.InCubic }
     }
 
-    // ── Morphed Frosted Glass Card ──
+    // ── Morphed Liquid Glass Card (backed by HyprGlass contour shader) ──
     Rectangle {
         id: glassCard
 
         property real yOffset: -14
 
-        anchors.right: parent.right
-        anchors.rightMargin: root.edgeMargin
+        x: root.anchorLeft ? root.screenEdgePad : (parent.width - root.screenEdgePad - width)
         anchors.top: parent.top
         anchors.topMargin: 8
 
-        width: Math.max(190, (root.activeView ? root.activeView.implicitWidth : 236) + root.cardPad * 2)
-        height: Math.max(120, (root.activeView ? root.activeView.implicitHeight : 202) + root.cardPad * 2
+        width: Math.max(196, (root.activeView ? root.activeView.implicitWidth : 236) + root.cardPad * 2)
+        height: Math.max(120, (root.activeView ? root.activeView.implicitHeight : 208) + root.cardPad * 2
             + (root.activeError !== "" ? errBanner.implicitHeight + 6 : 0))
-        radius: 18
+        radius: 22
         opacity: 0.0
         color: Colors.menuGlassBg
-        border.color: Qt.rgba(1, 1, 1, 0.22)
+        border.color: Colors.menuBorder
         border.width: 1
 
         Behavior on width {
@@ -207,15 +217,18 @@ PopupWindow {
             }
         ]
 
-        // Soft top-edge catch-light sheen
+        // Fine inner hairline & directional specular sheen for optical glass thickness
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1
             radius: Math.max(1, parent.radius - 1)
+            border.color: Qt.rgba(1, 1, 1, 0.08)
+            border.width: 1
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.10) }
-                GradientStop { position: 0.42; color: Qt.rgba(1, 1, 1, 0.02) }
-                GradientStop { position: 1.0; color: "transparent" }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.14) }
+                GradientStop { position: 0.28; color: Qt.rgba(1, 1, 1, 0.03) }
+                GradientStop { position: 0.85; color: "transparent" }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.04) }
             }
         }
 
@@ -321,19 +334,19 @@ PopupWindow {
                     id: errBanner
                     visible: root.activeError !== ""
                     Layout.fillWidth: true
-                    Layout.preferredHeight: errText.implicitHeight + 8
-                    radius: 10
-                    color: Qt.rgba(1.0, 0.271, 0.227, 0.16)
-                    border.color: Qt.rgba(1.0, 0.271, 0.227, 0.55)
+                    Layout.preferredHeight: errText.implicitHeight + 10
+                    radius: 12
+                    color: Qt.rgba(0.65, 0.10, 0.10, 0.42)
+                    border.color: Qt.rgba(1.0, 0.271, 0.227, 0.65)
                     border.width: 1
 
                     Text {
                         id: errText
                         anchors.fill: parent
-                        anchors.margins: 4
+                        anchors.margins: 5
                         text: root.activeError
-                        color: Colors.macRed
-                        font.family: "JetBrains Mono Nerd Font"
+                        color: "#FFD2CE"
+                        font.family: Vars.fontFamily
                         font.pixelSize: 10
                         wrapMode: Text.Wrap
                     }

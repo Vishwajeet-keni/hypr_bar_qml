@@ -114,7 +114,7 @@ Scope {
                             Layout.alignment: Qt.AlignHCenter
                             text: PowerService.ready ? PowerService.batteryLvlIcon : Icons.battery.lvl[1]
                             color: Colors.batteryCritical
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: Vars.fontLogo
                         }
 
@@ -123,7 +123,7 @@ Scope {
                             horizontalAlignment: Text.AlignHCenter
                             text: "Battery is low!"
                             color: Colors.menuTextPrimary
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: Vars.fontBase
                             font.bold: true
                             wrapMode: Text.WordWrap
@@ -134,7 +134,7 @@ Scope {
                             horizontalAlignment: Text.AlignHCenter
                             text: "Please connect to charger"
                             color: Colors.menuTextMuted
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: Vars.fontBase
                             wrapMode: Text.WordWrap
                         }
@@ -170,7 +170,7 @@ Scope {
                             anchors.centerIn: parent
                             text: "OK"
                             color: Colors.menuTextPrimary
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: Vars.fontBase
                             font.bold: true
                         }

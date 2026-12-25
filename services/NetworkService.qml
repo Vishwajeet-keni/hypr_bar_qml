@@ -24,6 +24,11 @@ Item {
     property string hotspotBand: "bg"
     property string hotspotError: ""
 
+    property bool _initialStatusDone: false
+    property bool _wifiRestoreAttempted: false
+    property bool _hotspotRestoreAttempted: false
+    property int _statusPollCount: 0
+
     function splitNmcliTerse(line) {
         const fields = []
         let cur = ""
@@ -68,8 +73,11 @@ Item {
     function toggleWifi() {
         if (wifiActionProc.running) return
         wifiError = ""
-        wifiActionProc.pendingScanAfter = !wifiEnabled
-        wifiActionProc.exec(["nmcli", "radio", "wifi", wifiEnabled ? "off" : "on"])
+        const targetEnabled = !wifiEnabled
+        wifiActionProc.pendingScanAfter = targetEnabled
+        wifiActionProc.pendingWifiEnabled = targetEnabled
+        wifiActionProc.persistOnSuccess = true
+        wifiActionProc.exec(["nmcli", "radio", "wifi", targetEnabled ? "on" : "off"])
     }
 
     function connectWifi(ssid, password) {
@@ -99,10 +107,65 @@ Item {
         wifiActionProc.exec(["nmcli", "connection", "delete", "id", ssid])
     }
 
+    function tryRestoreState() {
+        if (!PersistService.ready || !_initialStatusDone) return
+
+        // Restore saved hotspot band (non-secret) before attempting to bring hotspot up
+        const savedBand = PersistService.getValue("hotspotBand")
+        if ((savedBand === "bg" || savedBand === "a") && !hotspotActive && !hotspotBusy) {
+            hotspotBand = savedBand
+        }
+
+        // 1. Restore Wi-Fi radio first (hotspot depends on Wi-Fi radio being on)
+        if (!_wifiRestoreAttempted) {
+            const savedWifi = PersistService.getValue("wifiEnabled")
+            if (typeof savedWifi !== "boolean" || savedWifi === wifiEnabled) {
+                _wifiRestoreAttempted = true
+            } else {
+                if (wifiActionProc.running) return
+                _wifiRestoreAttempted = true
+                wifiActionProc.pendingScanAfter = savedWifi
+                wifiActionProc.persistOnSuccess = false
+                wifiActionProc.exec(["nmcli", "radio", "wifi", savedWifi ? "on" : "off"])
+                return
+            }
+        }
+
+        // 2. Restore Hotspot state once Wi-Fi radio matches target
+        if (!_hotspotRestoreAttempted) {
+            const savedHotspot = PersistService.getValue("hotspotActive")
+            if (typeof savedHotspot !== "boolean" || savedHotspot === hotspotActive) {
+                _hotspotRestoreAttempted = true
+                return
+            }
+            if (savedHotspot && !wifiEnabled) {
+                // Saved Wi-Fi is off, so cannot start hotspot
+                _hotspotRestoreAttempted = true
+                return
+            }
+            // Give NetworkManager a couple polls to finish exposing wifiIfname at login
+            if (savedHotspot && !wifiIfname && _statusPollCount < 4) return
+            if (hotspotProc.running) return
+
+            _hotspotRestoreAttempted = true
+            hotspotProc.persistOnSuccess = false
+            hotspotProc.pendingHotspotActive = savedHotspot
+            if (savedHotspot) {
+                // Reuse NetworkManager's saved HyprHotspot profile so credentials stay out of state.json
+                hotspotProc.exec(["nmcli", "connection", "up", "id", hotspotConName])
+            } else {
+                hotspotProc.exec(["nmcli", "connection", "down", "id", hotspotConName])
+            }
+        }
+    }
+
     function toggleHotspot() {
         if (hotspotProc.running) return
         hotspotError = ""
         if (hotspotActive) {
+            hotspotProc.pendingHotspotActive = false
+            hotspotProc.pendingBand = hotspotBand
+            hotspotProc.persistOnSuccess = true
             hotspotProc.exec(["nmcli", "connection", "down", "id", hotspotConName])
             return
         }
@@ -123,6 +186,9 @@ Item {
         if (hotspotPassword.length >= 8) {
             args.push("password", hotspotPassword)
         }
+        hotspotProc.pendingHotspotActive = true
+        hotspotProc.pendingBand = hotspotBand
+        hotspotProc.persistOnSuccess = true
         hotspotProc.exec(args)
     }
 
@@ -203,6 +269,9 @@ Item {
                     root.networks = []
                     root.connectedSsid = ""
                 }
+                root._statusPollCount++
+                root._initialStatusDone = true
+                root.tryRestoreState()
             }
         }
     }
@@ -262,6 +331,8 @@ Item {
     Process {
         id: wifiActionProc
         property bool pendingScanAfter: false
+        property bool persistOnSuccess: false
+        property bool pendingWifiEnabled: false
         stderr: StdioCollector {
             onStreamFinished: {
                 const err = this.text.trim()
@@ -269,6 +340,15 @@ Item {
             }
         }
         onExited: (exitCode) => {
+            if (exitCode === 0 && persistOnSuccess) {
+                if (!pendingWifiEnabled) {
+                    // Turning Wi-Fi off also tears down any active hotspot
+                    PersistService.setValues({ wifiEnabled: false, hotspotActive: false })
+                } else {
+                    PersistService.setValue("wifiEnabled", true)
+                }
+            }
+            persistOnSuccess = false
             root.refreshState()
             if (exitCode === 0 && pendingScanAfter) {
                 scanDelayTimer.restart()
@@ -278,13 +358,28 @@ Item {
 
     Process {
         id: hotspotProc
+        property bool persistOnSuccess: false
+        property bool pendingHotspotActive: false
+        property string pendingBand: "bg"
         stderr: StdioCollector {
             onStreamFinished: {
                 const err = this.text.trim()
                 if (err) root.hotspotError = err
             }
         }
-        onExited: {
+        onExited: (exitCode) => {
+            if (exitCode === 0 && persistOnSuccess) {
+                if (pendingHotspotActive) {
+                    PersistService.setValues({
+                        wifiEnabled: true,
+                        hotspotActive: true,
+                        hotspotBand: pendingBand
+                    })
+                } else {
+                    PersistService.setValue("hotspotActive", false)
+                }
+            }
+            persistOnSuccess = false
             root.refreshState()
         }
     }
@@ -305,6 +400,13 @@ Item {
             if (AppState.wifiPopupOpen && root.wifiEnabled && !root.scanning) {
                 root.scanWifi(false)
             }
+        }
+    }
+
+    Connections {
+        target: PersistService
+        function onStateLoaded() {
+            root.tryRestoreState()
         }
     }
 

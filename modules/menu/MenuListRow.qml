@@ -3,14 +3,13 @@ import QtQuick.Layouts
 
 import "../../config"
 
-Rectangle {
+GlassSurface {
     id: row
 
     property string icon: ""
     property string title: ""
     property string subtitle: ""
     property string badgeIcon: ""
-    property bool active: false
     property bool mutedIcon: false
     property bool showAction: false
     property string actionIcon: ""
@@ -20,15 +19,9 @@ Rectangle {
     signal clicked()
     signal actionClicked()
 
-    height: 36
+    height: 38
     radius: 14
-    color: active
-        ? Colors.menuSurfaceActiveBg
-        : (rowMa.containsMouse ? Colors.menuSurfaceHoverBg : Colors.menuSurfaceBg)
-    border.color: (active || rowMa.containsMouse) ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder
-    border.width: 1
-
-    Behavior on color { ColorAnimation { duration: 120 } }
+    hovered: rowMa.containsMouse
 
     MouseArea {
         id: rowMa
@@ -40,37 +33,47 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 6
-        anchors.rightMargin: 6
-        spacing: 7
+        anchors.leftMargin: 7
+        anchors.rightMargin: 7
+        spacing: 8
 
         Rectangle {
-            Layout.preferredWidth: 22
-            Layout.preferredHeight: 22
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
             radius: width / 2
-            color: row.active ? Colors.macBlue : Qt.rgba(1, 1, 1, 0.10)
-            border.color: row.active ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.08)
+            color: row.active ? Colors.macBlue : Colors.menuPillBg
+            border.color: row.active ? Qt.rgba(1, 1, 1, 0.34) : Colors.menuInnerBorder
             border.width: 1
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: Math.max(1, parent.radius - 1)
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, row.active ? 0.30 : 0.14) }
+                    GradientStop { position: 0.55; color: "transparent" }
+                }
+            }
 
             Text {
                 anchors.centerIn: parent
                 text: row.icon
                 color: row.active ? "#ffffff" : (row.mutedIcon ? Colors.menuTextMuted : Colors.menuTextPrimary)
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: 11
             }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 0
+            spacing: 1
 
             RowLayout {
                 spacing: 4
                 Text {
                     text: row.title
                     color: Colors.menuTextPrimary
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 11
                     font.bold: row.active
                     elide: Text.ElideRight
@@ -80,7 +83,7 @@ Rectangle {
                     visible: row.badgeIcon !== ""
                     text: row.badgeIcon
                     color: Colors.menuTextMuted
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 9
                 }
             }
@@ -88,7 +91,7 @@ Rectangle {
             Text {
                 text: row.subtitle
                 color: row.active ? Colors.macGreen : Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: 10
             }
         }
@@ -98,13 +101,18 @@ Rectangle {
             Layout.preferredWidth: 22
             Layout.preferredHeight: 22
             radius: height / 2
-            color: actMa.containsMouse ? Qt.rgba(1.0, 0.271, 0.227, 0.22) : Qt.rgba(1, 1, 1, 0.05)
+            color: actMa.containsMouse ? Qt.rgba(1.0, 0.271, 0.227, 0.24) : Qt.rgba(1, 1, 1, 0.07)
+            border.color: actMa.containsMouse ? Qt.rgba(1.0, 0.271, 0.227, 0.52) : "transparent"
+            border.width: 1
+            scale: actMa.pressed ? 0.92 : 1.0
+            Behavior on color { ColorAnimation { duration: 110 } }
+            Behavior on scale { NumberAnimation { duration: 90 } }
 
             Text {
                 anchors.centerIn: parent
                 text: row.actionIcon
                 color: actMa.containsMouse ? Colors.macRed : Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: 10
                 font.bold: row.actionBold
             }

@@ -12,10 +12,10 @@ Item {
     readonly property bool needsFocus: promptSsid !== ""
 
     readonly property int listHeight: !NetworkService.wifiEnabled
-        ? 104
-        : (NetworkService.networks.length === 0 ? 44 : Math.min(180, Math.max(44, NetworkService.networks.length * 40 - 4)))
+        ? 124
+        : (NetworkService.networks.length === 0 ? 48 : Math.min(180, Math.max(48, NetworkService.networks.length * 42 - 4)))
 
-    implicitWidth: 190
+    implicitWidth: 228
     implicitHeight: Math.ceil(mainCol.implicitHeight)
 
     function resetPrompt() {
@@ -65,14 +65,12 @@ Item {
             onRefreshClicked: NetworkService.scanWifi(true)
         }
 
-        Rectangle {
+        GlassSurface {
             visible: root.promptSsid !== ""
             Layout.fillWidth: true
-            Layout.preferredHeight: 68
+            Layout.preferredHeight: 70
             radius: 14
-            color: Colors.menuSurfaceActiveBg
-            border.color: Colors.menuInnerActiveBorder
-            border.width: 1
+            active: true
 
             ColumnLayout {
                 anchors.fill: parent
@@ -82,7 +80,7 @@ Item {
                 Text {
                     text: root.promptSsid
                     color: Colors.menuTextPrimary
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 11
                     font.bold: true
                     elide: Text.ElideRight
@@ -104,16 +102,31 @@ Item {
                     }
 
                     Rectangle {
-                        Layout.preferredWidth: 36
-                        Layout.preferredHeight: 26
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 28
                         radius: height / 2
                         color: joinMa.containsMouse ? Colors.macBlueHover : Colors.macBlue
+                        border.color: Qt.rgba(1, 1, 1, 0.30)
+                        border.width: 1
+                        scale: joinMa.pressed ? 0.94 : 1.0
+                        Behavior on color { ColorAnimation { duration: 110 } }
+                        Behavior on scale { NumberAnimation { duration: 90 } }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: Math.max(1, parent.radius - 1)
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.28) }
+                                GradientStop { position: 0.5; color: "transparent" }
+                            }
+                        }
 
                         Text {
                             anchors.centerIn: parent
                             text: "Join"
                             color: "#ffffff"
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: 10
                             font.bold: true
                         }
@@ -126,19 +139,19 @@ Item {
                         }
                     }
 
-                    Rectangle {
-                        Layout.preferredWidth: 24
-                        Layout.preferredHeight: 26
+                    GlassSurface {
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
                         radius: height / 2
-                        color: cancelMa.containsMouse ? Colors.menuSurfaceHoverBg : Colors.menuSurfaceBg
-                        border.color: Colors.menuInnerBorder
-                        border.width: 1
+                        hovered: cancelMa.containsMouse
+                        scale: cancelMa.pressed ? 0.92 : 1.0
+                        Behavior on scale { NumberAnimation { duration: 90 } }
 
                         Text {
                             anchors.centerIn: parent
                             text: Icons.close
-                            color: Colors.menuTextMuted
-                            font.family: "JetBrains Mono Nerd Font"
+                            color: cancelMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
+                            font.family: Vars.fontFamily
                             font.pixelSize: 10
                         }
                         MouseArea {
@@ -165,13 +178,21 @@ Item {
                 onActionClicked: NetworkService.toggleWifi()
             }
 
-            Text {
+            GlassSurface {
                 anchors.centerIn: parent
                 visible: NetworkService.wifiEnabled && NetworkService.networks.length === 0
-                text: NetworkService.scanning ? "Scanning..." : "No networks"
-                color: Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 11
+                width: wifiEmptyTxt.implicitWidth + 24
+                height: 30
+                radius: height / 2
+
+                Text {
+                    id: wifiEmptyTxt
+                    anchors.centerIn: parent
+                    text: NetworkService.scanning ? "Scanning..." : "No networks"
+                    color: Colors.menuTextPrimary
+                    font.family: Vars.fontFamily
+                    font.pixelSize: 11
+                }
             }
 
             ListView {

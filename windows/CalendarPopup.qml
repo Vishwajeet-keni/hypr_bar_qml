@@ -192,7 +192,7 @@ PopupWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "<"
                                         color: mPrevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -210,7 +210,7 @@ PopupWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: calendarWin.monthName(calendarWin.viewMonth)
                                         color: Colors.menuTextPrimary
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 13
                                         font.bold: true
                                     }
@@ -219,7 +219,7 @@ PopupWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: ">"
                                         color: mNextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -253,7 +253,7 @@ PopupWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "<"
                                         color: yPrevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -269,7 +269,7 @@ PopupWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: String(calendarWin.viewYear)
                                         color: Colors.menuTextPrimary
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 13
                                         font.bold: true
                                     }
@@ -278,7 +278,7 @@ PopupWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: ">"
                                         color: yNextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -324,7 +324,7 @@ PopupWindow {
                                             anchors.centerIn: parent
                                             text: modelData
                                             color: Colors.menuTextMuted
-                                            font.family: "JetBrains Mono Nerd Font"
+                                            font.family: Vars.fontFamily
                                             font.pixelSize: 11
                                         }
                                     }
@@ -393,7 +393,7 @@ PopupWindow {
                                             if (!modelData.isCurrentMonth) return Colors.menuTextTertiary
                                             return Colors.menuTextPrimary
                                         }
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 12
                                         font.bold: dayCell.isToday
                                     }

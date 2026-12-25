@@ -52,7 +52,7 @@ RowLayout {
                 anchors.centerIn: parent
                 text: wsBtn.active ? "\u25cf" : String(wsBtn.modelData)
                 color: wsBtn.active ? Colors.accentMauve : (ma.containsMouse ? Colors.accentMauve : Colors.textPrimary)
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: wsBtn.active ? Vars.fontSm : (ma.containsMouse ? Vars.fontBase + 2 : Vars.fontBase)
                 font.bold: !wsBtn.active
             }

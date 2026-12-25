@@ -13,6 +13,21 @@ Item {
     property var devices: []
     property string activeDeviceMac: ""
     property string lastError: ""
+    property bool _initialStatusDone: false
+    property bool _restoreAttempted: false
+
+    function tryRestoreState() {
+        if (_restoreAttempted || !PersistService.ready || !_initialStatusDone) return
+        const savedPowered = PersistService.getValue("bluetoothPowered")
+        if (typeof savedPowered !== "boolean" || savedPowered === powered) {
+            _restoreAttempted = true
+            return
+        }
+        if (actionProc.running) return
+        _restoreAttempted = true
+        actionProc.persistOnSuccess = false
+        actionProc.exec(["bluetoothctl", "power", savedPowered ? "on" : "off"])
+    }
 
     function refreshState() {
         if (!statusProc.running) {
@@ -24,7 +39,10 @@ Item {
         if (actionProc.running) return
         lastError = ""
         activeDeviceMac = ""
-        actionProc.exec(["bluetoothctl", "power", powered ? "off" : "on"])
+        const targetPowered = !powered
+        actionProc.pendingPowered = targetPowered
+        actionProc.persistOnSuccess = true
+        actionProc.exec(["bluetoothctl", "power", targetPowered ? "on" : "off"])
     }
 
     function startScan() {
@@ -142,6 +160,8 @@ Item {
                     return a.name.localeCompare(b.name)
                 })
                 root.devices = list
+                root._initialStatusDone = true
+                root.tryRestoreState()
             }
         }
     }
@@ -159,13 +179,19 @@ Item {
 
     Process {
         id: actionProc
+        property bool persistOnSuccess: false
+        property bool pendingPowered: false
         stderr: StdioCollector {
             onStreamFinished: {
                 const err = this.text.trim()
                 if (err) root.lastError = err
             }
         }
-        onExited: {
+        onExited: (exitCode) => {
+            if (exitCode === 0 && persistOnSuccess) {
+                PersistService.setValue("bluetoothPowered", pendingPowered)
+            }
+            persistOnSuccess = false
             root.activeDeviceMac = ""
             root.refreshState()
         }
@@ -183,6 +209,13 @@ Item {
         running: true
         repeat: true
         onTriggered: root.refreshState()
+    }
+
+    Connections {
+        target: PersistService
+        function onStateLoaded() {
+            root.tryRestoreState()
+        }
     }
 
     Connections {

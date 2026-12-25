@@ -9,10 +9,10 @@ Item {
     id: root
 
     readonly property int listHeight: !BluetoothService.powered
-        ? 104
-        : (BluetoothService.devices.length === 0 ? 44 : Math.min(180, Math.max(44, BluetoothService.devices.length * 40 - 4)))
+        ? 124
+        : (BluetoothService.devices.length === 0 ? 48 : Math.min(180, Math.max(48, BluetoothService.devices.length * 42 - 4)))
 
-    implicitWidth: 190
+    implicitWidth: 228
     implicitHeight: Math.ceil(mainCol.implicitHeight)
 
     ColumnLayout {
@@ -37,20 +37,17 @@ Item {
             onRefreshClicked: BluetoothService.startScan()
         }
 
-        Rectangle {
+        GlassSurface {
             visible: BluetoothService.powered && BluetoothService.scanning
             Layout.fillWidth: true
-            Layout.preferredHeight: 22
+            Layout.preferredHeight: 24
             radius: height / 2
-            color: Colors.menuSurfaceBg
-            border.color: Colors.menuInnerBorder
-            border.width: 1
 
             Text {
                 anchors.centerIn: parent
                 text: "Scanning..."
                 color: Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: 10
             }
         }
@@ -67,13 +64,21 @@ Item {
                 onActionClicked: BluetoothService.togglePower()
             }
 
-            Text {
+            GlassSurface {
                 anchors.centerIn: parent
                 visible: BluetoothService.powered && BluetoothService.devices.length === 0
-                text: BluetoothService.scanning ? "Searching..." : "No devices"
-                color: Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 11
+                width: btEmptyTxt.implicitWidth + 24
+                height: 30
+                radius: height / 2
+
+                Text {
+                    id: btEmptyTxt
+                    anchors.centerIn: parent
+                    text: BluetoothService.scanning ? "Searching..." : "No devices"
+                    color: Colors.menuTextPrimary
+                    font.family: Vars.fontFamily
+                    font.pixelSize: 11
+                }
             }
 
             ListView {

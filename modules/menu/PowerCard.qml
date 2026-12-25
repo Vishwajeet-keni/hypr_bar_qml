@@ -18,7 +18,7 @@ Item {
         // { id: "hibernate", label: "Hibernate", icon: Icons.hibernate, danger: false }
     ]
 
-    implicitWidth: 170
+    implicitWidth: 204
     implicitHeight: Math.ceil(mainCol.implicitHeight)
 
     ColumnLayout {
@@ -42,44 +42,56 @@ Item {
             Repeater {
                 model: root.powerOptions
 
-                delegate: Rectangle {
+                delegate: GlassSurface {
                     id: optPill
                     required property var modelData
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 32
+                    Layout.preferredHeight: 34
                     radius: height / 2
-                    color: (optMa.containsMouse && modelData.danger)
-                        ? Qt.rgba(1.0, 0.271, 0.227, 0.20)
+                    hovered: optMa.containsMouse
+                    baseColor: (optMa.containsMouse && modelData.danger)
+                        ? Qt.rgba(1.0, 0.271, 0.227, 0.22)
                         : (optMa.containsMouse ? Colors.menuSurfaceHoverBg : Colors.menuSurfaceBg)
-                    border.color: (optMa.containsMouse && modelData.danger)
+                    rimColor: (optMa.containsMouse && modelData.danger)
                         ? Qt.rgba(1.0, 0.271, 0.227, 0.55)
                         : (optMa.containsMouse ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder)
-                    border.width: 1
                     scale: optMa.pressed ? 0.97 : 1.0
 
-                    Behavior on color { ColorAnimation { duration: 120 } }
-                    Behavior on border.color { ColorAnimation { duration: 120 } }
                     Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 5
+                        anchors.leftMargin: 6
                         anchors.rightMargin: 10
                         spacing: 8
 
                         Rectangle {
-                            Layout.preferredWidth: 22
-                            Layout.preferredHeight: 22
+                            Layout.preferredWidth: 24
+                            Layout.preferredHeight: 24
                             radius: width / 2
                             color: optPill.modelData.danger
-                                ? Qt.rgba(1.0, 0.271, 0.227, 0.20)
-                                : Qt.rgba(1, 1, 1, 0.10)
+                                ? Qt.rgba(1.0, 0.271, 0.227, 0.22)
+                                : Colors.menuPillBg
+                            border.color: optPill.modelData.danger
+                                ? Qt.rgba(1.0, 0.271, 0.227, 0.36)
+                                : Colors.menuInnerBorder
+                            border.width: 1
+
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 1
+                                radius: Math.max(1, parent.radius - 1)
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.18) }
+                                    GradientStop { position: 0.55; color: "transparent" }
+                                }
+                            }
 
                             Text {
                                 anchors.centerIn: parent
                                 text: optPill.modelData.icon
                                 color: optPill.modelData.danger ? Colors.macRed : Colors.menuTextPrimary
-                                font.family: "JetBrains Mono Nerd Font"
+                                font.family: Vars.fontFamily
                                 font.pixelSize: 11
                             }
                         }
@@ -87,7 +99,7 @@ Item {
                         Text {
                             text: optPill.modelData.label
                             color: (optMa.containsMouse && optPill.modelData.danger) ? Colors.macRed : Colors.menuTextPrimary
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: 11
                             font.bold: true
                             Layout.fillWidth: true

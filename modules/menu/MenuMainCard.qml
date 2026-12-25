@@ -10,9 +10,9 @@ Item {
     id: root
 
     implicitWidth: 236
-    implicitHeight: 202
+    implicitHeight: 208
 
-    component IconBtn: Rectangle {
+    component IconBtn: GlassSurface {
         id: btn
         property string icon: ""
         property bool danger: false
@@ -23,24 +23,22 @@ Item {
         width: 26
         height: 26
         radius: 13
-        color: (danger && ma.containsMouse)
+        hovered: ma.containsMouse
+        baseColor: (danger && ma.containsMouse)
             ? Qt.rgba(1.0, 0.271, 0.227, 0.24)
             : (ma.containsMouse ? Colors.menuSurfaceHoverBg : Colors.menuSurfaceBg)
-        border.color: (danger && ma.containsMouse)
+        rimColor: (danger && ma.containsMouse)
             ? Qt.rgba(1.0, 0.271, 0.227, 0.55)
             : (ma.containsMouse ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder)
-        border.width: 1
         scale: ma.pressed ? 0.92 : 1.0
 
-        Behavior on color { ColorAnimation { duration: 130 } }
-        Behavior on border.color { ColorAnimation { duration: 130 } }
         Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
         Text {
             anchors.centerIn: parent
             text: btn.icon
             color: (btn.danger && ma.containsMouse) ? Colors.macRed : Colors.menuTextPrimary
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: 12
         }
 
@@ -63,20 +61,16 @@ Item {
             Layout.preferredHeight: 26
             spacing: 5
 
-            Rectangle {
+            GlassSurface {
                 id: proTogPill
                 Layout.preferredHeight: 26
                 Layout.preferredWidth: Math.max(58, proTogRow.implicitWidth + 14)
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: proTogMa.containsMouse ? Colors.menuSurfaceHoverBg : Colors.menuSurfaceBg
-                border.color: proTogMa.containsMouse ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder
-                border.width: 1
+                hovered: proTogMa.containsMouse
                 opacity: PowerService.busy ? 0.65 : 1.0
                 scale: proTogMa.pressed ? 0.96 : 1.0
 
-                Behavior on color { ColorAnimation { duration: 130 } }
-                Behavior on border.color { ColorAnimation { duration: 130 } }
                 Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
                 RowLayout {
@@ -92,14 +86,14 @@ Item {
                         visible: !PowerService.ready
                         text: Icons.battery[PowerService.profileString] || Icons.battery.lvl[4]
                         color: Colors.menuTextPrimary
-                        font.family: "JetBrains Mono Nerd Font"
+                        font.family: Vars.fontFamily
                         font.pixelSize: 11
                     }
 
                     Text {
                         text: PowerService.profileLabel
                         color: Colors.menuTextPrimary
-                        font.family: "JetBrains Mono Nerd Font"
+                        font.family: Vars.fontFamily
                         font.pixelSize: 10
                         font.bold: true
                     }
@@ -140,7 +134,7 @@ Item {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: 5
 
                 DoubleFeatureButton {
                     Layout.fillWidth: true
@@ -176,24 +170,22 @@ Item {
                 }
             }
 
-            // Circular Media Player Tile (styled placeholder, unlinked)
-            Rectangle {
-                Layout.preferredWidth: 98
-                Layout.preferredHeight: 98
+            // Circular Media Player Glass Tile (styled placeholder, unlinked)
+            GlassSurface {
+                Layout.preferredWidth: 100
+                Layout.preferredHeight: 100
                 Layout.alignment: Qt.AlignVCenter
                 radius: width / 2
-                color: Colors.menuSurfaceBg
-                border.color: Colors.menuInnerBorder
-                border.width: 1
+                sheenOpacity: 1.0
 
+                // Subtle inner lens ring
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 1
-                    radius: Math.max(1, parent.radius - 1)
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.07) }
-                        GradientStop { position: 0.5; color: "transparent" }
-                    }
+                    anchors.margins: 6
+                    radius: width / 2
+                    color: "transparent"
+                    border.color: Qt.rgba(1, 1, 1, 0.08)
+                    border.width: 1
                 }
 
                 ColumnLayout {
@@ -205,7 +197,7 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         text: Icons.music
                         color: Colors.menuTextMuted
-                        font.family: "JetBrains Mono Nerd Font"
+                        font.family: Vars.fontFamily
                         font.pixelSize: 10
                     }
 
@@ -214,7 +206,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: "Media\nPlayer"
                         color: Colors.menuTextPrimary
-                        font.family: "JetBrains Mono Nerd Font"
+                        font.family: Vars.fontFamily
                         font.pixelSize: 10
                         font.bold: true
                         lineHeight: 1.05
@@ -227,7 +219,7 @@ Item {
                         Text {
                             text: Icons.prevTrack
                             color: prevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: 10
                             MouseArea {
                                 id: prevMa
@@ -239,23 +231,34 @@ Item {
                         }
 
                         Rectangle {
-                            Layout.preferredWidth: 24
-                            Layout.preferredHeight: 24
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
                             radius: width / 2
-                            color: playMa.containsMouse ? Colors.menuSurfaceActiveBg : Colors.menuSurfaceHoverBg
-                            border.color: Colors.menuInnerBorder
+                            color: playMa.containsMouse ? Colors.menuSurfaceActiveBg : Colors.menuPillBg
+                            border.color: playMa.containsMouse ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder
                             border.width: 1
                             scale: playMa.pressed ? 0.92 : 1.0
 
                             Behavior on color { ColorAnimation { duration: 120 } }
+                            Behavior on border.color { ColorAnimation { duration: 120 } }
                             Behavior on scale { NumberAnimation { duration: 90 } }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 1
+                                radius: Math.max(1, parent.radius - 1)
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.22) }
+                                    GradientStop { position: 0.55; color: "transparent" }
+                                }
+                            }
 
                             Text {
                                 anchors.centerIn: parent
                                 anchors.horizontalCenterOffset: 1
                                 text: Icons.play
                                 color: Colors.menuTextPrimary
-                                font.family: "JetBrains Mono Nerd Font"
+                                font.family: Vars.fontFamily
                                 font.pixelSize: 10
                             }
 
@@ -270,7 +273,7 @@ Item {
                         Text {
                             text: Icons.nextTrack
                             color: nextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                            font.family: "JetBrains Mono Nerd Font"
+                            font.family: Vars.fontFamily
                             font.pixelSize: 10
                             MouseArea {
                                 id: nextMa

@@ -21,6 +21,15 @@ Item {
     readonly property string profileString: PowerProfile.toString(profile)
     readonly property bool busy: profileProc.running
     property string lastError: ""
+    property bool _restoreAttempted: false
+
+    readonly property string currentProfileArg: {
+        switch (profile) {
+        case PowerProfile.PowerSaver:  return "power-saver"
+        case PowerProfile.Performance: return "performance"
+        default:                       return "balanced"
+        }
+    }
 
     onShouldWarnChanged: {
         if (shouldWarn && !AppState.lowBattShown) {
@@ -57,9 +66,32 @@ Item {
         }
     }
 
+    function applyProfile(arg, persist) {
+        if (profileProc.running || !arg) return
+        lastError = ""
+        profileProc.pendingArg = arg
+        profileProc.persistOnSuccess = !!persist
+        profileProc.exec(["tlpctl", "set", arg])
+    }
+
+    function restoreState() {
+        if (_restoreAttempted || !PersistService.ready) return
+        const saved = PersistService.getValue("powerProfile")
+        if (saved !== "power-saver" && saved !== "balanced" && saved !== "performance") {
+            _restoreAttempted = true
+            return
+        }
+        if (saved === currentProfileArg) {
+            _restoreAttempted = true
+            return
+        }
+        if (profileProc.running) return
+        _restoreAttempted = true
+        applyProfile(saved, false)
+    }
+
     function cycleProfile() {
         if (profileProc.running) return
-        lastError = ""
         let nextArg = "balanced"
         if (profile === PowerProfile.PowerSaver) {
             nextArg = "balanced"
@@ -68,7 +100,7 @@ Item {
         } else {
             nextArg = "power-saver"
         }
-        profileProc.exec(["tlpctl", "set", nextArg])
+        applyProfile(nextArg, true)
     }
 
     function lockScreen() {
@@ -78,6 +110,8 @@ Item {
 
     Process {
         id: profileProc
+        property string pendingArg: ""
+        property bool persistOnSuccess: false
         stderr: StdioCollector {
             onStreamFinished: {
                 const err = this.text.trim()
@@ -86,6 +120,34 @@ Item {
                     console.warn("PowerService tlpctl:", err)
                 }
             }
+        }
+        onExited: (exitCode) => {
+            if (exitCode === 0 && persistOnSuccess && pendingArg) {
+                PersistService.setValue("powerProfile", pendingArg)
+            }
+            persistOnSuccess = false
+            pendingArg = ""
+        }
+    }
+
+    Connections {
+        target: PersistService
+        function onStateLoaded() {
+            restoreDelayTimer.restart()
+        }
+    }
+
+    // Small settle delay so PowerProfiles/UPower finishes reading the initial profile before comparing
+    Timer {
+        id: restoreDelayTimer
+        interval: 300
+        repeat: false
+        onTriggered: root.restoreState()
+    }
+
+    Component.onCompleted: {
+        if (PersistService.ready) {
+            restoreDelayTimer.restart()
         }
     }
 }

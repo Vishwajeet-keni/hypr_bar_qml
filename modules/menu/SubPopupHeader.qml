@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import "../../assets"
 import "../../config"
 
-Rectangle {
+GlassSurface {
     id: header
 
     property string title: ""
@@ -20,31 +20,34 @@ Rectangle {
     signal toggleClicked()
     signal refreshClicked()
 
-    implicitHeight: 30
-    height: 30
+    implicitHeight: 32
+    height: 32
     radius: height / 2
-    color: Colors.menuSurfaceBg
-    border.color: Colors.menuInnerBorder
-    border.width: 1
 
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 4
         anchors.rightMargin: 5
-        spacing: 5
+        spacing: 6
 
-        // Back button (<)
+        // Glass back button (<)
         Rectangle {
-            Layout.preferredWidth: 22
-            Layout.preferredHeight: 22
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
             radius: height / 2
-            color: backMa.containsMouse ? Colors.menuSurfaceHoverBg : Qt.rgba(1, 1, 1, 0.06)
+            color: backMa.containsMouse ? Colors.menuSurfaceHoverBg : Colors.menuPillBg
+            border.color: backMa.containsMouse ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder
+            border.width: 1
+            scale: backMa.pressed ? 0.92 : 1.0
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -0.5
                 text: "<"
                 color: backMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: 11
                 font.bold: true
             }
@@ -63,7 +66,7 @@ Rectangle {
             visible: header.icon !== ""
             text: header.icon
             color: header.showToggle && header.toggleActive ? header.accentColor : Colors.menuTextPrimary
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: 12
             Layout.alignment: Qt.AlignVCenter
         }
@@ -71,7 +74,7 @@ Rectangle {
         Text {
             text: header.title
             color: Colors.menuTextPrimary
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: 11
             font.bold: true
             elide: Text.ElideRight
@@ -79,20 +82,25 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        // Optional Refresh button
+        // Optional Refresh glass button
         Rectangle {
             visible: header.showRefresh
-            Layout.preferredWidth: 22
-            Layout.preferredHeight: 22
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
             radius: height / 2
             color: refreshMa.containsMouse ? Colors.menuSurfaceHoverBg : "transparent"
+            border.color: refreshMa.containsMouse ? Colors.menuInnerBorder : "transparent"
+            border.width: 1
             opacity: header.refreshing ? 0.5 : 1.0
+            scale: refreshMa.pressed ? 0.92 : 1.0
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
             Text {
                 anchors.centerIn: parent
                 text: Icons.refresh
                 color: refreshMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: 11
             }
 
@@ -105,25 +113,30 @@ Rectangle {
             }
         }
 
-        // macOS-style pill toggle switch
+        // macOS Liquid Glass capsule toggle switch
         Rectangle {
             visible: header.showToggle
-            Layout.preferredWidth: 32
-            Layout.preferredHeight: 18
+            Layout.preferredWidth: 34
+            Layout.preferredHeight: 19
             radius: height / 2
             color: header.toggleActive ? header.accentColor : Qt.rgba(1, 1, 1, 0.16)
+            border.color: header.toggleActive ? Qt.rgba(1, 1, 1, 0.28) : Colors.menuInnerBorder
+            border.width: 1
             opacity: header.toggleBusy ? 0.55 : 1.0
 
             Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on border.color { ColorAnimation { duration: 150 } }
 
             Rectangle {
-                width: 14
-                height: 14
-                radius: 7
+                width: 15
+                height: 15
+                radius: 7.5
                 y: 2
                 x: header.toggleActive ? (parent.width - width - 2) : 2
-                color: "#ffffff"
-                Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                color: "#F8F8FA"
+                border.color: Qt.rgba(1, 1, 1, 0.65)
+                border.width: 1
+                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             }
 
             MouseArea {

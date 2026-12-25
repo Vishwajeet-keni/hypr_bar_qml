@@ -10,7 +10,7 @@ Item {
 
     readonly property bool needsFocus: ssidField.inputFocused || pskField.inputFocused
 
-    implicitWidth: 190
+    implicitWidth: 228
     implicitHeight: Math.ceil(mainCol.implicitHeight)
 
     ColumnLayout {
@@ -33,13 +33,11 @@ Item {
         }
 
         // Status pill
-        Rectangle {
+        GlassSurface {
             Layout.fillWidth: true
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: 28
             radius: height / 2
-            color: NetworkService.hotspotActive ? Colors.menuSurfaceActiveBg : Colors.menuSurfaceBg
-            border.color: NetworkService.hotspotActive ? Colors.menuInnerActiveBorder : Colors.menuInnerBorder
-            border.width: 1
+            active: NetworkService.hotspotActive
 
             RowLayout {
                 anchors.fill: parent
@@ -57,7 +55,7 @@ Item {
                 Text {
                     text: NetworkService.hotspotActive ? NetworkService.hotspotSsid : "Inactive"
                     color: Colors.menuTextPrimary
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 11
                     font.bold: NetworkService.hotspotActive
                     elide: Text.ElideRight
@@ -67,100 +65,140 @@ Item {
                 Text {
                     text: NetworkService.wifiIfname || "wlan"
                     color: Colors.menuTextMuted
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 10
                 }
             }
         }
 
-        // SSID input pill
-        ColumnLayout {
+        // SSID & Password floating glass card island
+        GlassSurface {
             Layout.fillWidth: true
-            spacing: 2
+            Layout.preferredHeight: credsCol.implicitHeight + 16
+            radius: 14
 
-            Text {
-                text: "SSID"
-                color: Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 10
-            }
+            ColumnLayout {
+                id: credsCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                spacing: 4
 
-            MenuInputPill {
-                id: ssidField
-                Layout.fillWidth: true
-                text: NetworkService.hotspotSsid
-                enabled: !NetworkService.hotspotActive
-                onTextChanged: NetworkService.hotspotSsid = text
-                onInputFocusedChanged: AppState.menuInputFocused = ssidField.inputFocused || pskField.inputFocused
+                Text {
+                    text: "SSID"
+                    color: Colors.menuTextMuted
+                    font.family: Vars.fontFamily
+                    font.pixelSize: 10
+                }
+
+                MenuInputPill {
+                    id: ssidField
+                    Layout.fillWidth: true
+                    text: NetworkService.hotspotSsid
+                    enabled: !NetworkService.hotspotActive
+                    onTextChanged: NetworkService.hotspotSsid = text
+                    onInputFocusedChanged: AppState.menuInputFocused = ssidField.inputFocused || pskField.inputFocused
+                }
+
+                Text {
+                    text: "Password (8+ chars)"
+                    color: Colors.menuTextMuted
+                    font.family: Vars.fontFamily
+                    font.pixelSize: 10
+                }
+
+                MenuInputPill {
+                    id: pskField
+                    Layout.fillWidth: true
+                    password: true
+                    text: NetworkService.hotspotPassword
+                    enabled: !NetworkService.hotspotActive
+                    onTextChanged: NetworkService.hotspotPassword = text
+                    onInputFocusedChanged: AppState.menuInputFocused = ssidField.inputFocused || pskField.inputFocused
+                }
             }
         }
 
-        // Password input pill
-        ColumnLayout {
+        // Band selector floating glass island
+        GlassSurface {
             Layout.fillWidth: true
-            spacing: 2
-
-            Text {
-                text: "Password (8+ chars)"
-                color: Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 10
-            }
-
-            MenuInputPill {
-                id: pskField
-                Layout.fillWidth: true
-                password: true
-                text: NetworkService.hotspotPassword
-                enabled: !NetworkService.hotspotActive
-                onTextChanged: NetworkService.hotspotPassword = text
-                onInputFocusedChanged: AppState.menuInputFocused = ssidField.inputFocused || pskField.inputFocused
-            }
-        }
-
-        // Band selector pills
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 5
+            Layout.preferredHeight: 32
+            radius: height / 2
             opacity: NetworkService.hotspotActive ? 0.6 : 1.0
 
-            Text {
-                text: "Band"
-                color: Colors.menuTextMuted
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 10
-                Layout.fillWidth: true
-            }
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 3
+                spacing: 5
 
-            Repeater {
-                model: [
-                    { label: "2.4G", value: "bg" },
-                    { label: "5G",   value: "a" }
-                ]
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property bool selected: NetworkService.hotspotBand === modelData.value
-                    Layout.preferredWidth: 44
-                    Layout.preferredHeight: 24
+                Text {
+                    text: "Band"
+                    color: Colors.menuTextPrimary
+                    font.family: Vars.fontFamily
+                    font.pixelSize: 10
+                    Layout.fillWidth: true
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: 96
+                    Layout.preferredHeight: 26
                     radius: height / 2
-                    color: selected ? Colors.macBlue : Colors.menuSurfaceBg
-                    border.color: selected ? Qt.rgba(1, 1, 1, 0.24) : Colors.menuInnerBorder
+                    color: Qt.rgba(0, 0, 0, 0.22)
+                    border.color: Colors.menuInnerBorder
                     border.width: 1
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: modelData.label
-                        color: selected ? "#ffffff" : Colors.menuTextMuted
-                        font.family: "JetBrains Mono Nerd Font"
-                        font.pixelSize: 10
-                        font.bold: selected
-                    }
-
-                    MouseArea {
+                    RowLayout {
                         anchors.fill: parent
-                        enabled: !NetworkService.hotspotActive
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: NetworkService.hotspotBand = modelData.value
+                        anchors.margins: 2
+                        spacing: 2
+
+                        Repeater {
+                            model: [
+                                { label: "2.4G", value: "bg" },
+                                { label: "5G",   value: "a" }
+                            ]
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property bool selected: NetworkService.hotspotBand === modelData.value
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: height / 2
+                                color: selected ? Colors.macBlue : "transparent"
+                                border.color: selected ? Qt.rgba(1, 1, 1, 0.28) : "transparent"
+                                border.width: 1
+                                Behavior on color { ColorAnimation { duration: 130 } }
+
+                                Rectangle {
+                                    visible: parent.selected
+                                    anchors.fill: parent
+                                    anchors.margins: 1
+                                    radius: Math.max(1, parent.radius - 1)
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.26) }
+                                        GradientStop { position: 0.5; color: "transparent" }
+                                    }
+                                }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.label
+                                    color: selected ? "#ffffff" : Colors.menuTextMuted
+                                    font.family: Vars.fontFamily
+                                    font.pixelSize: 10
+                                    font.bold: selected
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: !NetworkService.hotspotActive
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: NetworkService.hotspotBand = modelData.value
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -169,17 +207,30 @@ Item {
         // Primary toggle pill
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 29
+            Layout.preferredHeight: 30
             radius: height / 2
             color: {
                 if (NetworkService.hotspotActive) {
                     return hsBtnMa.containsMouse ? Qt.rgba(1.0, 0.271, 0.227, 0.28) : Qt.rgba(1.0, 0.271, 0.227, 0.16)
                 }
-                return hsBtnMa.containsMouse ? Qt.rgba(0.188, 0.820, 0.345, 0.9) : Colors.macGreen
+                return hsBtnMa.containsMouse ? Qt.rgba(0.188, 0.820, 0.345, 0.92) : Colors.macGreen
             }
-            border.color: NetworkService.hotspotActive ? Qt.rgba(1.0, 0.271, 0.227, 0.55) : Qt.rgba(1, 1, 1, 0.20)
+            border.color: NetworkService.hotspotActive ? Qt.rgba(1.0, 0.271, 0.227, 0.55) : Qt.rgba(1, 1, 1, 0.28)
             border.width: 1
             opacity: NetworkService.hotspotBusy ? 0.6 : 1.0
+            scale: hsBtnMa.pressed ? 0.97 : 1.0
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on scale { NumberAnimation { duration: 90 } }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: Math.max(1, parent.radius - 1)
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, NetworkService.hotspotActive ? 0.14 : 0.28) }
+                    GradientStop { position: 0.5; color: "transparent" }
+                }
+            }
 
             Text {
                 anchors.centerIn: parent
@@ -188,7 +239,7 @@ Item {
                     return NetworkService.hotspotActive ? "Stop Hotspot" : "Start Hotspot"
                 }
                 color: NetworkService.hotspotActive ? Colors.macRed : "#ffffff"
-                font.family: "JetBrains Mono Nerd Font"
+                font.family: Vars.fontFamily
                 font.pixelSize: 11
                 font.bold: true
             }

@@ -22,10 +22,12 @@ Rectangle {
     implicitHeight: 28
     height: 28
     radius: height / 2
-    color: Qt.rgba(0, 0, 0, 0.30)
+    color: Qt.rgba(0, 0, 0, 0.24)
     border.color: input.activeFocus ? Colors.macBlue : Colors.menuInnerBorder
     border.width: 1
     opacity: enabled ? 1.0 : 0.6
+
+    Behavior on border.color { ColorAnimation { duration: 130 } }
 
     TextInput {
         id: input
@@ -35,7 +37,7 @@ Rectangle {
         verticalAlignment: TextInput.AlignVCenter
         enabled: pill.enabled
         color: Colors.menuTextPrimary
-        font.family: "JetBrains Mono Nerd Font"
+        font.family: Vars.fontFamily
         font.pixelSize: 11
         echoMode: (!pill.password || pill.showPassword) ? TextInput.Normal : TextInput.Password
         clip: true
@@ -50,7 +52,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         text: pill.showPassword ? Icons.eye : Icons.eyeOff
         color: Colors.menuTextMuted
-        font.family: "JetBrains Mono Nerd Font"
+        font.family: Vars.fontFamily
         font.pixelSize: 11
 
         MouseArea {

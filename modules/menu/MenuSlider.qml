@@ -43,6 +43,17 @@ Rectangle {
 
     Behavior on border.color { ColorAnimation { duration: 130 } }
 
+    // Subtle top specular sheen on unfilled glass track
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: Math.max(1, parent.radius - 1)
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Colors.menuSheenTop }
+            GradientStop { position: 0.45; color: "transparent" }
+        }
+    }
+
     function applyPointer(mouseX) {
         if (!slider.enabled) return
         wheelSyncTimer.stop()
@@ -82,13 +93,13 @@ Rectangle {
         Text {
             text: slider.icon
             color: slider.muted ? Colors.macRed : Colors.menuTextPrimary
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: 11
         }
         Text {
             text: slider.label
             color: Colors.menuTextPrimary
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: 11
             Layout.fillWidth: true
             elide: Text.ElideRight
@@ -96,7 +107,7 @@ Rectangle {
         Text {
             text: slider.muted ? "Mute" : (Math.round(slider.displayedValue * 100) + "%")
             color: slider.muted ? Colors.macRed : Colors.menuTextMuted
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: 10
         }
     }
@@ -115,8 +126,20 @@ Rectangle {
             radius: height / 2
             color: slider.muted
                 ? Qt.rgba(1, 1, 1, 0.25)
-                : ((trackMa.containsMouse || trackMa.pressed) ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.78))
+                : ((trackMa.containsMouse || trackMa.pressed) ? Qt.rgba(1, 1, 1, 0.94) : Qt.rgba(1, 1, 1, 0.84))
+            border.color: slider.muted ? "transparent" : Qt.rgba(1, 1, 1, 0.55)
+            border.width: 1
             Behavior on color { ColorAnimation { duration: 120 } }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: Math.max(1, parent.radius - 1)
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.35) }
+                    GradientStop { position: 0.45; color: "transparent" }
+                }
+            }
         }
 
         // Exact-width inverse dark text clipped to fill width
@@ -133,13 +156,13 @@ Rectangle {
                 Text {
                     text: slider.icon
                     color: "#1C1C1E"
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 11
                 }
                 Text {
                     text: slider.label
                     color: "#1C1C1E"
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 11
                     font.bold: true
                     Layout.fillWidth: true
@@ -148,7 +171,7 @@ Rectangle {
                 Text {
                     text: slider.muted ? "Mute" : (Math.round(slider.displayedValue * 100) + "%")
                     color: "#3A3A3C"
-                    font.family: "JetBrains Mono Nerd Font"
+                    font.family: Vars.fontFamily
                     font.pixelSize: 10
                     font.bold: true
                 }
