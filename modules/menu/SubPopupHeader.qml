@@ -49,7 +49,7 @@ GlassSurface {
                 color: backMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
                 font.family: Vars.fontFamily
                 font.pixelSize: 11
-                font.bold: true
+                font.weight: Vars.fontBoldWeight
             }
 
             MouseArea {
@@ -66,7 +66,7 @@ GlassSurface {
             visible: header.icon !== ""
             text: header.icon
             color: header.showToggle && header.toggleActive ? header.accentColor : Colors.menuTextPrimary
-            font.family: Vars.fontFamily
+            font.family: Vars.iconFontFamily
             font.pixelSize: 12
             Layout.alignment: Qt.AlignVCenter
         }
@@ -76,7 +76,7 @@ GlassSurface {
             color: Colors.menuTextPrimary
             font.family: Vars.fontFamily
             font.pixelSize: 11
-            font.bold: true
+            font.weight: Vars.fontBoldWeight
             elide: Text.ElideRight
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
@@ -100,7 +100,7 @@ GlassSurface {
                 anchors.centerIn: parent
                 text: Icons.refresh
                 color: refreshMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                font.family: Vars.fontFamily
+                font.family: Vars.iconFontFamily
                 font.pixelSize: 11
             }
 

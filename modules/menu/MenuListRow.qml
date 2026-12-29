@@ -59,7 +59,7 @@ GlassSurface {
                 anchors.centerIn: parent
                 text: row.icon
                 color: row.active ? "#ffffff" : (row.mutedIcon ? Colors.menuTextMuted : Colors.menuTextPrimary)
-                font.family: Vars.fontFamily
+                font.family: Vars.iconFontFamily
                 font.pixelSize: 11
             }
         }
@@ -75,7 +75,7 @@ GlassSurface {
                     color: Colors.menuTextPrimary
                     font.family: Vars.fontFamily
                     font.pixelSize: 11
-                    font.bold: row.active
+                    font.weight: row.active ? Vars.fontBoldWeight : Vars.fontWeight
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -83,7 +83,7 @@ GlassSurface {
                     visible: row.badgeIcon !== ""
                     text: row.badgeIcon
                     color: Colors.menuTextMuted
-                    font.family: Vars.fontFamily
+                    font.family: Vars.iconFontFamily
                     font.pixelSize: 9
                 }
             }
@@ -112,9 +112,9 @@ GlassSurface {
                 anchors.centerIn: parent
                 text: row.actionIcon
                 color: actMa.containsMouse ? Colors.macRed : Colors.menuTextMuted
-                font.family: Vars.fontFamily
+                font.family: Vars.iconFontFamily
                 font.pixelSize: 10
-                font.bold: row.actionBold
+                font.weight: row.actionBold ? Vars.fontBoldWeight : Vars.fontWeight
             }
 
             MouseArea {

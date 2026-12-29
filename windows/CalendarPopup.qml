@@ -194,7 +194,7 @@ PopupWindow {
                                         color: mPrevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
                                         font.family: Vars.fontFamily
                                         font.pixelSize: 11
-                                        font.bold: true
+                                        font.weight: Vars.fontBoldWeight
                                         MouseArea {
                                             id: mPrevMa
                                             anchors.fill: parent
@@ -212,7 +212,7 @@ PopupWindow {
                                         color: Colors.menuTextPrimary
                                         font.family: Vars.fontFamily
                                         font.pixelSize: 13
-                                        font.bold: true
+                                        font.weight: Vars.fontBoldWeight
                                     }
 
                                     Text {
@@ -221,7 +221,7 @@ PopupWindow {
                                         color: mNextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
                                         font.family: Vars.fontFamily
                                         font.pixelSize: 11
-                                        font.bold: true
+                                        font.weight: Vars.fontBoldWeight
                                         MouseArea {
                                             id: mNextMa
                                             anchors.fill: parent
@@ -255,7 +255,7 @@ PopupWindow {
                                         color: yPrevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
                                         font.family: Vars.fontFamily
                                         font.pixelSize: 11
-                                        font.bold: true
+                                        font.weight: Vars.fontBoldWeight
                                         MouseArea {
                                             id: yPrevMa
                                             anchors.fill: parent
@@ -271,7 +271,7 @@ PopupWindow {
                                         color: Colors.menuTextPrimary
                                         font.family: Vars.fontFamily
                                         font.pixelSize: 13
-                                        font.bold: true
+                                        font.weight: Vars.fontBoldWeight
                                     }
 
                                     Text {
@@ -280,7 +280,7 @@ PopupWindow {
                                         color: yNextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
                                         font.family: Vars.fontFamily
                                         font.pixelSize: 11
-                                        font.bold: true
+                                        font.weight: Vars.fontBoldWeight
                                         MouseArea {
                                             id: yNextMa
                                             anchors.fill: parent
@@ -395,7 +395,7 @@ PopupWindow {
                                         }
                                         font.family: Vars.fontFamily
                                         font.pixelSize: 12
-                                        font.bold: dayCell.isToday
+                                        font.weight: dayCell.isToday ? Vars.fontBoldWeight : Vars.fontWeight
                                     }
 
                                     HoverHandler {

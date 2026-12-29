@@ -30,7 +30,8 @@ Item {
         color: AppState.calendarOpen ? Colors.accentMauve : Colors.textPrimary
         font.family: Vars.fontFamily
         font.pixelSize: Vars.fontBase
-        font.bold: true
+        font.weight: Vars.fontBoldWeight
+        font.features: Vars.tabularFeatures
         text: Qt.formatDateTime(new Date(), "ddd dd-MMM hh:mm")
     }
 

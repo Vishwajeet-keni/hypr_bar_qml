@@ -57,7 +57,7 @@ Item {
                     color: Colors.menuTextPrimary
                     font.family: Vars.fontFamily
                     font.pixelSize: 11
-                    font.bold: NetworkService.hotspotActive
+                    font.weight: NetworkService.hotspotActive ? Vars.fontBoldWeight : Vars.fontWeight
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -188,7 +188,7 @@ Item {
                                     color: selected ? "#ffffff" : Colors.menuTextMuted
                                     font.family: Vars.fontFamily
                                     font.pixelSize: 10
-                                    font.bold: selected
+                                    font.weight: selected ? Vars.fontBoldWeight : Vars.fontWeight
                                 }
 
                                 MouseArea {
@@ -241,7 +241,7 @@ Item {
                 color: NetworkService.hotspotActive ? Colors.macRed : "#ffffff"
                 font.family: Vars.fontFamily
                 font.pixelSize: 11
-                font.bold: true
+                font.weight: Vars.fontBoldWeight
             }
 
             MouseArea {

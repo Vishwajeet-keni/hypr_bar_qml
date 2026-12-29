@@ -91,7 +91,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: optPill.modelData.icon
                                 color: optPill.modelData.danger ? Colors.macRed : Colors.menuTextPrimary
-                                font.family: Vars.fontFamily
+                                font.family: Vars.iconFontFamily
                                 font.pixelSize: 11
                             }
                         }
@@ -101,7 +101,7 @@ Item {
                             color: (optMa.containsMouse && optPill.modelData.danger) ? Colors.macRed : Colors.menuTextPrimary
                             font.family: Vars.fontFamily
                             font.pixelSize: 11
-                            font.bold: true
+                            font.weight: Vars.fontBoldWeight
                             Layout.fillWidth: true
                         }
                     }

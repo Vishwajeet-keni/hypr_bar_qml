@@ -93,7 +93,7 @@ Rectangle {
         Text {
             text: slider.icon
             color: slider.muted ? Colors.macRed : Colors.menuTextPrimary
-            font.family: Vars.fontFamily
+            font.family: Vars.iconFontFamily
             font.pixelSize: 11
         }
         Text {
@@ -109,6 +109,7 @@ Rectangle {
             color: slider.muted ? Colors.macRed : Colors.menuTextMuted
             font.family: Vars.fontFamily
             font.pixelSize: 10
+            font.features: Vars.tabularFeatures
         }
     }
 
@@ -156,7 +157,7 @@ Rectangle {
                 Text {
                     text: slider.icon
                     color: "#1C1C1E"
-                    font.family: Vars.fontFamily
+                    font.family: Vars.iconFontFamily
                     font.pixelSize: 11
                 }
                 Text {
@@ -164,7 +165,7 @@ Rectangle {
                     color: "#1C1C1E"
                     font.family: Vars.fontFamily
                     font.pixelSize: 11
-                    font.bold: true
+                    font.weight: Vars.fontBoldWeight
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
@@ -173,7 +174,8 @@ Rectangle {
                     color: "#3A3A3C"
                     font.family: Vars.fontFamily
                     font.pixelSize: 10
-                    font.bold: true
+                    font.weight: Vars.fontBoldWeight
+                    font.features: Vars.tabularFeatures
                 }
             }
         }

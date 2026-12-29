@@ -24,7 +24,7 @@ ColumnLayout {
             anchors.centerIn: parent
             text: root.icon
             color: Colors.menuTextMuted
-            font.family: Vars.fontFamily
+            font.family: Vars.iconFontFamily
             font.pixelSize: 20
         }
     }
@@ -73,7 +73,7 @@ ColumnLayout {
             color: "#ffffff"
             font.family: Vars.fontFamily
             font.pixelSize: 11
-            font.bold: true
+            font.weight: Vars.fontBoldWeight
         }
 
         MouseArea {

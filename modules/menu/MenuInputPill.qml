@@ -52,7 +52,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         text: pill.showPassword ? Icons.eye : Icons.eyeOff
         color: Colors.menuTextMuted
-        font.family: Vars.fontFamily
+        font.family: Vars.iconFontFamily
         font.pixelSize: 11
 
         MouseArea {

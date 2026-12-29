@@ -1,56 +1,70 @@
 pragma Singleton
 import QtQuick
 
-QtObject{
+QtObject {
+    // Codepoints verified against /usr/share/fonts/TTF/tabler-icons.ttf (ttf-tabler-icons 3.50.0)
+
     // Updates
-    readonly property string updates: "\u{f021}"
+    readonly property string updates: "\u{eb13}"          // refresh
 
     // Menu
-    readonly property string menu: "\u{F07E1}"
-    readonly property string settings: "\u{f013}"
-    readonly property string lock: "\u{f023}"
-    readonly property string power: "\u{f011}"
-    readonly property string reboot: "\u{f021}"
-    readonly property string logout: "\u{f08b}"
-    readonly property string suspend: "\u{f186}"
-    readonly property string hibernate: "\u{f2dc}"
+    readonly property string menu: "\u{f026}"             // menu-2
+    readonly property string settings: "\u{eb20}"         // settings
+    readonly property string lock: "\u{eae2}"             // lock
+    readonly property string power: "\u{eb0d}"            // power
+    readonly property string reboot: "\u{eb15}"           // rotate-clockwise
+    readonly property string logout: "\u{eba8}"           // logout
+    readonly property string suspend: "\u{eaf8}"          // moon
+    readonly property string hibernate: "\u{ec0b}"        // snowflake
 
-    readonly property string wifi: "\u{f1eb}"
-    readonly property string wifiOff: "\u{f05aa}"
-    readonly property string bluetooth: "\u{f294}"
-    readonly property string bluetoothOff: "\u{f00b2}"
-    readonly property string hotspot: "\u{f0318}"
+    readonly property string wifi: "\u{eb52}"             // wifi
+    readonly property string wifiOff: "\u{ecfa}"          // wifi-off
+    readonly property string bluetooth: "\u{ea37}"        // bluetooth
+    readonly property string bluetoothOff: "\u{eceb}"     // bluetooth-off
+    readonly property string hotspot: "\u{ed1b}"          // access-point
 
-    readonly property string play: "\u{f04b}"
-    readonly property string pause: "\u{f04c}"
-    readonly property string prevTrack: "\u{f048}"
-    readonly property string nextTrack: "\u{f051}"
-    readonly property string music: "\u{f001}"
-    readonly property string brightness: "\u{f185}"
-    readonly property string volume: "\u{f028}"
-    readonly property string volumeLow: "\u{f027}"
-    readonly property string volumeMuted: "\u{f026}"
-    readonly property string check: "\u{f00c}"
-    readonly property string close: "\u{f00d}"
-    readonly property string refresh: "\u{f021}"
-    readonly property string trash: "\u{f1f8}"
-    readonly property string eye: "\u{f06e}"
-    readonly property string eyeOff: "\u{f070}"
-
+    readonly property string play: "\u{ed46}"             // player-play
+    readonly property string pause: "\u{ed45}"            // player-pause
+    readonly property string prevTrack: "\u{ed48}"        // player-skip-back
+    readonly property string nextTrack: "\u{ed49}"        // player-skip-forward
+    readonly property string music: "\u{eafc}"            // music
+    readonly property string brightness: "\u{eb30}"       // sun
+    readonly property string volume: "\u{eb51}"           // volume
+    readonly property string volumeLow: "\u{eb4f}"        // volume-2
+    readonly property string volumeMuted: "\u{f1c3}"      // volume-off
+    readonly property string check: "\u{ea5e}"            // check
+    readonly property string close: "\u{eb55}"            // x
+    readonly property string refresh: "\u{eb13}"          // refresh
+    readonly property string trash: "\u{eb41}"            // trash
+    readonly property string eye: "\u{ea9a}"              // eye
+    readonly property string eyeOff: "\u{ecf0}"           // eye-off
 
     // Battery Icons
     readonly property var battery: {
-        "lvl":{0:"\u{f244}", 1:"\u{f243}", 2:"\u{f242}", 3:"\u{f241}", 4:"\u{f240}"}, 
-        "Charging":"\u{f0e7}", "PowerSaver":"\u{f06c}", "Performance":"\u{f0e4}"
+        "lvl": {
+            0: "\u{ea34}", // battery
+            1: "\u{ea2f}", // battery-1
+            2: "\u{ea30}", // battery-2
+            3: "\u{ea31}", // battery-3
+            4: "\u{ea32}"  // battery-4
+        },
+        "Charging": "\u{ea33}",    // battery-charging
+        "PowerSaver": "\u{ef3c}",  // battery-eco
+        "Performance": "\u{ffbd}"  // battery-spark
     }
 
     // System Stats Icons
-    readonly property var system_stats: {"cpu":"\u{f4bc}", "mem":"\u{f0a0}", 
-                                         "temp":{"temp-cool"  :"\u{f2cb}",
-                                                 "temp-normal":"\u{f2ca}",
-                                                 "temp-warm"  :"\u{f2c9}",
-                                                 "temp-hot"   :"\u{f2c8}",
-                                                 "temp-crit"  :"\u{f2c7}"}}
+    readonly property var system_stats: {
+        "cpu": "\u{ef8e}",    // cpu
+        "mem": "\u{102b7}",   // memory
+        "temp": {
+            "temp-cool":   "\u{fda3}", // temperature-snow
+            "temp-normal": "\u{ebed}", // temperature-minus
+            "temp-warm":   "\u{eb38}", // temperature
+            "temp-hot":    "\u{ebee}", // temperature-plus
+            "temp-crit":   "\u{fda4}"  // temperature-sun
+        }
+    }
 
-    function tempIcon(state) {return system_stats.temp[state] || system_stats.temp["temp-cool"]}
+    function tempIcon(state) { return system_stats.temp[state] || system_stats.temp["temp-cool"] }
 }

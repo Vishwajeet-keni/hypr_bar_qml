@@ -82,7 +82,7 @@ Item {
                     color: Colors.menuTextPrimary
                     font.family: Vars.fontFamily
                     font.pixelSize: 11
-                    font.bold: true
+                    font.weight: Vars.fontBoldWeight
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -128,7 +128,7 @@ Item {
                             color: "#ffffff"
                             font.family: Vars.fontFamily
                             font.pixelSize: 10
-                            font.bold: true
+                            font.weight: Vars.fontBoldWeight
                         }
                         MouseArea {
                             id: joinMa
@@ -151,7 +151,7 @@ Item {
                             anchors.centerIn: parent
                             text: Icons.close
                             color: cancelMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                            font.family: Vars.fontFamily
+                            font.family: Vars.iconFontFamily
                             font.pixelSize: 10
                         }
                         MouseArea {

@@ -68,7 +68,7 @@ GlassSurface {
                         anchors.centerIn: parent
                         text: row.icon
                         color: row.active ? "#ffffff" : Colors.menuTextMuted
-                        font.family: Vars.fontFamily
+                        font.family: Vars.iconFontFamily
                         font.pixelSize: 11
                     }
                 }
@@ -78,7 +78,7 @@ GlassSurface {
                     color: row.active ? Colors.menuTextPrimary : Colors.menuTextMuted
                     font.family: Vars.fontFamily
                     font.pixelSize: 11
-                    font.bold: row.active
+                    font.weight: row.active ? Vars.fontBoldWeight : Vars.fontWeight
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
@@ -114,7 +114,7 @@ GlassSurface {
                 color: expandMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
                 font.family: Vars.fontFamily
                 font.pixelSize: 11
-                font.bold: true
+                font.weight: Vars.fontBoldWeight
             }
 
             MouseArea {

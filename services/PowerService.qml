@@ -49,9 +49,9 @@ Item {
     }
 
     readonly property string batteryIcon: {
-        if (charging) return Icons.battery.Charging + batteryLvlIcon
+        if (charging) return Icons.battery.Charging
         if (profile !== PowerProfile.Balanced) {
-            return Icons.battery[profileString] + batteryLvlIcon
+            return Icons.battery[profileString] || batteryLvlIcon
         }
         return batteryLvlIcon
     }

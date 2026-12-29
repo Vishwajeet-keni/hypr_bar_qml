@@ -62,7 +62,7 @@ Item {
         Text {
             text: Icons.updates
             color: Colors.textPrimary
-            font.family: Vars.fontFamily
+            font.family: Vars.iconFontFamily
             font.pixelSize: Vars.fontBase
         }
         Text {
@@ -70,7 +70,8 @@ Item {
             color: Colors.textPrimary
             font.family: Vars.fontFamily
             font.pixelSize: Vars.fontBase
-            font.bold: true
+            font.weight: Vars.fontBoldWeight
+            font.features: Vars.tabularFeatures
         }
     }
 

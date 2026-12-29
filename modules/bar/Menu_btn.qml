@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 
 import "../../assets"
 import "../../config"
@@ -97,24 +98,91 @@ Item {
                     Text {
                         text: NetworkService.wifiEnabled ? Icons.wifi : Icons.wifiOff
                         color: NetworkService.wifiEnabled ? Colors.textPrimary : Colors.textMuted
-                        font.family: Vars.fontFamily
+                        font.family: Vars.iconFontFamily
                         font.pixelSize: Vars.fontSm
                     }
                     Text {
                         text: BluetoothService.powered ? Icons.bluetooth : Icons.bluetoothOff
                         color: BluetoothService.powered ? Colors.textPrimary : Colors.textMuted
-                        font.family: Vars.fontFamily
+                        font.family: Vars.iconFontFamily
                         font.pixelSize: Vars.fontSm
                     }
                 }
             }
 
-            Text {
+            // Classic half-solid 14x12 Nintendo Switch Joy-Con pair (matches 12px Battery height)
+            // Left Joy-Con uses OddEvenFill so the stick dot is a real transparent cutout over any wallpaper.
+            Item {
                 id: menuIconText
-                text: Icons.menu
-                color: AppState.anyMenuOpen ? Colors.accentMauve : Colors.textPrimary
-                font.family: Vars.fontFamily
-                font.pixelSize: Vars.fontBase + 3
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 14
+                implicitHeight: 12
+
+                property color iconColor: AppState.anyMenuOpen ? Colors.accentMauve : "#ECECEC"
+                Behavior on iconColor { ColorAnimation { duration: root.fadeDuration } }
+
+                // Left Joy-Con (solid with real transparent top analog stick cutout)
+                Shape {
+                    preferredRendererType: Shape.CurveRenderer
+                    antialiasing: true
+                    x: 0
+                    y: 0
+                    width: 6
+                    height: 12
+
+                    ShapePath {
+                        fillColor: menuIconText.iconColor
+                        strokeColor: "transparent"
+                        fillRule: ShapePath.OddEvenFill
+                        PathSvg {
+                            path: "M 3 0 H 5 A 1 1 0 0 1 6 1 V 11 A 1 1 0 0 1 5 12 H 3 A 3 3 0 0 1 0 9 V 3 A 3 3 0 0 1 3 0 Z"
+                        }
+                        PathAngleArc {
+                            centerX: 3
+                            centerY: 4
+                            radiusX: 1.05
+                            radiusY: 1.05
+                            startAngle: 0
+                            sweepAngle: 360
+                        }
+                    }
+                }
+
+                // Right Joy-Con (crisp 1px outline with solid bottom analog stick)
+                Rectangle {
+                    x: 8
+                    y: 0
+                    width: 6
+                    height: 12
+                    color: "transparent"
+                    border.color: menuIconText.iconColor
+                    border.width: 1
+                    topLeftRadius: 1
+                    bottomLeftRadius: 1
+                    topRightRadius: 3
+                    bottomRightRadius: 3
+
+                    Shape {
+                        preferredRendererType: Shape.CurveRenderer
+                        antialiasing: true
+                        x: 2
+                        y: 7
+                        width: 2
+                        height: 2
+                        ShapePath {
+                            fillColor: menuIconText.iconColor
+                            strokeColor: "transparent"
+                            PathAngleArc {
+                                centerX: 1
+                                centerY: 1
+                                radiusX: 1
+                                radiusY: 1
+                                startAngle: 0
+                                sweepAngle: 360
+                            }
+                        }
+                    }
+                }
             }
         }
     }

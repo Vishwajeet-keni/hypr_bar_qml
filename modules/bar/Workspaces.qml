@@ -49,12 +49,24 @@ RowLayout {
 
             Text {
                 id: label
+                visible: !wsBtn.active
                 anchors.centerIn: parent
-                text: wsBtn.active ? "\u25cf" : String(wsBtn.modelData)
-                color: wsBtn.active ? Colors.accentMauve : (ma.containsMouse ? Colors.accentMauve : Colors.textPrimary)
+                text: String(wsBtn.modelData)
+                color: ma.containsMouse ? Colors.accentMauve : Colors.textPrimary
                 font.family: Vars.fontFamily
-                font.pixelSize: wsBtn.active ? Vars.fontSm : (ma.containsMouse ? Vars.fontBase + 2 : Vars.fontBase)
-                font.bold: !wsBtn.active
+                font.pixelSize: ma.containsMouse ? Vars.fontBase + 2 : Vars.fontBase
+                font.weight: Vars.fontBoldWeight
+                font.features: Vars.tabularFeatures
+            }
+
+            Rectangle {
+                visible: wsBtn.active
+                anchors.centerIn: parent
+                width: 8
+                height: 8
+                radius: width / 2
+                color: Colors.accentMauve
+                antialiasing: true
             }
 
             MouseArea {

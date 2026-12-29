@@ -114,7 +114,7 @@ Scope {
                             Layout.alignment: Qt.AlignHCenter
                             text: PowerService.ready ? PowerService.batteryLvlIcon : Icons.battery.lvl[1]
                             color: Colors.batteryCritical
-                            font.family: Vars.fontFamily
+                            font.family: Vars.iconFontFamily
                             font.pixelSize: Vars.fontLogo
                         }
 
@@ -125,7 +125,7 @@ Scope {
                             color: Colors.menuTextPrimary
                             font.family: Vars.fontFamily
                             font.pixelSize: Vars.fontBase
-                            font.bold: true
+                            font.weight: Vars.fontBoldWeight
                             wrapMode: Text.WordWrap
                         }
 
@@ -172,7 +172,7 @@ Scope {
                             color: Colors.menuTextPrimary
                             font.family: Vars.fontFamily
                             font.pixelSize: Vars.fontBase
-                            font.bold: true
+                            font.weight: Vars.fontBoldWeight
                         }
 
                         MouseArea {

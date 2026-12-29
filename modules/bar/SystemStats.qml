@@ -20,7 +20,7 @@ Item {
             Text {
                 text: Icons.system_stats.cpu
                 color: Colors.systemStateColor(SystemStatsService.cpuState)
-                font.family: Vars.fontFamily
+                font.family: Vars.iconFontFamily
                 font.pixelSize: Vars.fontBase
             }
             Text {
@@ -28,7 +28,8 @@ Item {
                 color: Colors.systemStateColor(SystemStatsService.cpuState)
                 font.family: Vars.fontFamily
                 font.pixelSize: Vars.fontBase
-                font.bold: true
+                font.weight: Vars.fontBoldWeight
+                font.features: Vars.tabularFeatures
             }
         }
 
@@ -37,7 +38,7 @@ Item {
             Text {
                 text: Icons.system_stats.mem
                 color: Colors.systemStateColor(SystemStatsService.memState)
-                font.family: Vars.fontFamily
+                font.family: Vars.iconFontFamily
                 font.pixelSize: Vars.fontBase
             }
             Text {
@@ -45,7 +46,8 @@ Item {
                 color: Colors.systemStateColor(SystemStatsService.memState)
                 font.family: Vars.fontFamily
                 font.pixelSize: Vars.fontBase
-                font.bold: true
+                font.weight: Vars.fontBoldWeight
+                font.features: Vars.tabularFeatures
             }
         }
 
@@ -54,7 +56,7 @@ Item {
             Text {
                 text: Icons.tempIcon(SystemStatsService.tempState)   
                 color: Colors.systemStateColor(SystemStatsService.tempState)
-                font.family: Vars.fontFamily
+                font.family: Vars.iconFontFamily
                 font.pixelSize: Vars.fontBase
             }
             Text {
@@ -62,7 +64,8 @@ Item {
                 color: Colors.systemStateColor(SystemStatsService.tempState)
                 font.family: Vars.fontFamily
                 font.pixelSize: Vars.fontBase
-                font.bold: true
+                font.weight: Vars.fontBoldWeight
+                font.features: Vars.tabularFeatures
             }
         }
     }

@@ -38,7 +38,7 @@ Item {
             anchors.centerIn: parent
             text: btn.icon
             color: (btn.danger && ma.containsMouse) ? Colors.macRed : Colors.menuTextPrimary
-            font.family: Vars.fontFamily
+            font.family: Vars.iconFontFamily
             font.pixelSize: 12
         }
 
@@ -86,7 +86,7 @@ Item {
                         visible: !PowerService.ready
                         text: Icons.battery[PowerService.profileString] || Icons.battery.lvl[4]
                         color: Colors.menuTextPrimary
-                        font.family: Vars.fontFamily
+                        font.family: Vars.iconFontFamily
                         font.pixelSize: 11
                     }
 
@@ -95,7 +95,7 @@ Item {
                         color: Colors.menuTextPrimary
                         font.family: Vars.fontFamily
                         font.pixelSize: 10
-                        font.bold: true
+                        font.weight: Vars.fontBoldWeight
                     }
                 }
 
@@ -197,7 +197,7 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         text: Icons.music
                         color: Colors.menuTextMuted
-                        font.family: Vars.fontFamily
+                        font.family: Vars.iconFontFamily
                         font.pixelSize: 10
                     }
 
@@ -208,7 +208,7 @@ Item {
                         color: Colors.menuTextPrimary
                         font.family: Vars.fontFamily
                         font.pixelSize: 10
-                        font.bold: true
+                        font.weight: Vars.fontBoldWeight
                         lineHeight: 1.05
                     }
 
@@ -219,7 +219,7 @@ Item {
                         Text {
                             text: Icons.prevTrack
                             color: prevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                            font.family: Vars.fontFamily
+                            font.family: Vars.iconFontFamily
                             font.pixelSize: 10
                             MouseArea {
                                 id: prevMa
@@ -258,7 +258,7 @@ Item {
                                 anchors.horizontalCenterOffset: 1
                                 text: Icons.play
                                 color: Colors.menuTextPrimary
-                                font.family: Vars.fontFamily
+                                font.family: Vars.iconFontFamily
                                 font.pixelSize: 10
                             }
 
@@ -273,7 +273,7 @@ Item {
                         Text {
                             text: Icons.nextTrack
                             color: nextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
-                            font.family: Vars.fontFamily
+                            font.family: Vars.iconFontFamily
                             font.pixelSize: 10
                             MouseArea {
                                 id: nextMa
