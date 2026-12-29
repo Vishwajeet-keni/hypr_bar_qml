@@ -57,6 +57,12 @@ Item {
         }
     }
 
+    function refreshHotspotCreds() {
+        if (!hotspotCredsProc.running) {
+            hotspotCredsProc.running = true
+        }
+    }
+
     function scanWifi(rescan) {
         if (!wifiEnabled) {
             networks = []
@@ -208,11 +214,7 @@ Item {
             "    hotspot_con=$(nmcli -g connection.id connection show uuid \"$uuid\" 2>/dev/null)\n" +
             "  fi\n" +
             "done\n" +
-            "echo \"HOTSPOT:$hotspot_con\"\n" +
-            "hs_ssid=$(nmcli -s -g 802-11-wireless.ssid connection show HyprHotspot 2>/dev/null || true)\n" +
-            "hs_psk=$(nmcli -s -g 802-11-wireless-security.psk connection show HyprHotspot 2>/dev/null || true)\n" +
-            "echo \"HS_SSID:$hs_ssid\"\n" +
-            "echo \"HS_PSK:$hs_psk\""
+            "echo \"HOTSPOT:$hotspot_con\""
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -249,16 +251,6 @@ Item {
                             nextHotspotActive = true
                             nextHotspotCon = hName
                         }
-                    } else if (line.startsWith("HS_SSID:")) {
-                        const savedSsid = line.slice(8).trim()
-                        if (savedSsid && !root.hotspotBusy && root.hotspotSsid === "HyprHotspot") {
-                            root.hotspotSsid = savedSsid
-                        }
-                    } else if (line.startsWith("HS_PSK:")) {
-                        const savedPsk = line.slice(7).trim()
-                        if (savedPsk && !root.hotspotBusy && root.hotspotPassword === "") {
-                            root.hotspotPassword = savedPsk
-                        }
                     }
                 }
 
@@ -272,6 +264,34 @@ Item {
                 root._statusPollCount++
                 root._initialStatusDone = true
                 root.tryRestoreState()
+            }
+        }
+    }
+
+    Process {
+        id: hotspotCredsProc
+        command: [
+            "bash", "-c",
+            "echo \"HS_SSID:$(nmcli -s -g 802-11-wireless.ssid connection show HyprHotspot 2>/dev/null || true)\"\n" +
+            "echo \"HS_PSK:$(nmcli -s -g 802-11-wireless-security.psk connection show HyprHotspot 2>/dev/null || true)\""
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = this.text.split("\n")
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].replace(/\s+$/, "")
+                    if (line.startsWith("HS_SSID:")) {
+                        const savedSsid = line.slice(8).trim()
+                        if (savedSsid && !root.hotspotBusy && root.hotspotSsid === "HyprHotspot") {
+                            root.hotspotSsid = savedSsid
+                        }
+                    } else if (line.startsWith("HS_PSK:")) {
+                        const savedPsk = line.slice(7).trim()
+                        if (savedPsk && !root.hotspotBusy && root.hotspotPassword === "") {
+                            root.hotspotPassword = savedPsk
+                        }
+                    }
+                }
             }
         }
     }
@@ -418,6 +438,9 @@ Item {
             }
             if (AppState.wifiPopupOpen) {
                 root.scanWifi(true)
+            }
+            if (AppState.activeMenuPopup === "hotspot") {
+                root.refreshHotspotCreds()
             }
         }
     }

@@ -40,7 +40,13 @@ Item {
         if (!yayProc.running) yayProc.running = true
     }
 
-    Component.onCompleted: refresh()
+    // Defer initial check so pacman/yay don't contend with login startup
+    Timer {
+        interval: 25000
+        running: true
+        repeat: false
+        onTriggered: root.refresh()
+    }
     Timer {
         interval: 3600000 // 1 hour, same cadence as the original
         running: true
