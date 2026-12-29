@@ -56,13 +56,13 @@ Item {
         Text {
             text: Icons.updates
             color: Colors.textPrimary
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: Vars.fontBase
         }
         Text {
             text: root.totalCount
             color: Colors.textPrimary
-            font.family: "JetBrains Mono Nerd Font"
+            font.family: Vars.fontFamily
             font.pixelSize: Vars.fontBase
             font.bold: true
         }

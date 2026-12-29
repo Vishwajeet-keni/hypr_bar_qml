@@ -28,7 +28,7 @@ Item {
         id: label
         anchors.fill: parent
         color: AppState.calendarOpen ? Colors.accentMauve : Colors.textPrimary
-        font.family: "JetBrains Mono Nerd Font"
+        font.family: Vars.fontFamily
         font.pixelSize: Vars.fontBase
         font.bold: true
         text: Qt.formatDateTime(new Date(), "ddd dd-MMM hh:mm")

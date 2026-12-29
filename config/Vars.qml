@@ -10,6 +10,7 @@ QtObject {
 
     // Derived sizes — mirrors variables.scss's own comment: don't edit
     // these directly, edit barHeight and these follow.
+    readonly property string fontFamily: "JetBrains Mono Nerd Font"
     readonly property real fontLogo: barHeight * 0.714
     readonly property real fontBase: barHeight * 0.518
     readonly property real fontSm: barHeight * 0.429

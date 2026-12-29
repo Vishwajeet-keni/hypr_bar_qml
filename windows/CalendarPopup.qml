@@ -16,29 +16,62 @@ PopupWindow {
     // Fixed geometry prevents Wayland surface resizing/shaking when switching months
     readonly property int cardWidth: 266
     readonly property int cardHeight: 256
+    readonly property int edgeMargin: 24
 
-    implicitWidth: cardWidth + 32
-    implicitHeight: cardHeight + 32
-    visible: AppState.calendarOpen || dropProgress > 0.001
+    implicitWidth: cardWidth + edgeMargin * 2
+    implicitHeight: cardHeight + edgeMargin * 2
+    visible: AppState.calendarOpen || glassCard.opacity > 0.001 || openAnim.running || closeAnim.running
     color: "transparent"
+    // Do not bind Region.item to glassCard directly: Scale/Translate in transform shrinks the Wayland input mask
+    mask: Region {
+        x: Math.round(glassCard.x)
+        y: Math.round(glassCard.y)
+        width: AppState.calendarOpen ? glassCard.width : 0
+        height: AppState.calendarOpen ? glassCard.height : 0
+        radius: Math.round(glassCard.radius)
+    }
 
     readonly property var now: new Date()
     property int viewYear: new Date().getFullYear()
     property int viewMonth: new Date().getMonth()
 
-    // ── Caelestia Expressive Spatial + Liquid Drop Progress ──
-    property real dropProgress: AppState.calendarOpen ? 1.0 : 0.0
-
-    Behavior on dropProgress {
-        NumberAnimation {
-            // Slower, weighted Caelestia timing (520ms open, 340ms retract)
-            duration: AppState.calendarOpen ? 520 : 340
-            easing.type: Easing.BezierSpline
-            // Caelestia's expressiveDefaultSpatial spring curve on open, smooth decel on close
-            easing.bezierCurve: AppState.calendarOpen
-                ? [0.38, 1.21, 0.22, 1.0, 1.0, 1.0]
-                : [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
+    Connections {
+        target: AppState
+        function onCalendarOpenChanged() {
+            if (AppState.calendarOpen) {
+                const wasVisible = calendarWin.visible
+                closeAnim.stop()
+                if (!wasVisible) {
+                    cardScale.xScale = 0.78
+                    cardScale.yScale = 0.35
+                    glassCard.yOffset = -14
+                    glassCard.opacity = 0.0
+                    glassCard.radius = 28
+                }
+                openAnim.restart()
+            } else {
+                openAnim.stop()
+                closeAnim.restart()
+            }
         }
+    }
+
+    ParallelAnimation {
+        id: openAnim
+        NumberAnimation { target: cardScale; property: "xScale"; to: 1.0; duration: 320; easing.type: Easing.OutCubic }
+        NumberAnimation { target: cardScale; property: "yScale"; to: 1.0; duration: 340; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
+        NumberAnimation { target: glassCard; property: "yOffset"; to: 0; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0] }
+        NumberAnimation { target: glassCard; property: "opacity"; to: 1.0; duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { target: glassCard; property: "radius"; to: 18; duration: 320; easing.type: Easing.OutCubic }
+    }
+
+    ParallelAnimation {
+        id: closeAnim
+        NumberAnimation { target: cardScale; property: "xScale"; to: 0.85; duration: 190; easing.type: Easing.InCubic }
+        NumberAnimation { target: cardScale; property: "yScale"; to: 0.50; duration: 190; easing.type: Easing.InCubic }
+        NumberAnimation { target: glassCard; property: "yOffset"; to: -12; duration: 190; easing.type: Easing.InQuad }
+        NumberAnimation { target: glassCard; property: "opacity"; to: 0.0; duration: 180; easing.type: Easing.InCubic }
+        NumberAnimation { target: glassCard; property: "radius"; to: 28; duration: 190; easing.type: Easing.InCubic }
     }
 
     onVisibleChanged: {
@@ -72,72 +105,73 @@ PopupWindow {
                 "July", "August", "September", "October", "November", "December"][m]
     }
 
-    // ── Caelestia Popout Wrapper (Clipped Top-Down Unroll + Liquid Drop) ──
-    Item {
-        id: caelestiaClipWrapper
+    // ── Fluid Water-Drop Frosted Glass Card ──
+    Rectangle {
+        id: glassCard
+
+        property real yOffset: -14
+
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: 8
 
-        // Expands smoothly from top center like Caelestia's bar popouts
-        width: calendarWin.cardWidth + 16
-        height: Math.max(1, (calendarWin.cardHeight + 16) * Math.min(1.15, Math.pow(calendarWin.dropProgress, 0.7)))
-        clip: true
+        width: calendarWin.cardWidth
+        height: calendarWin.cardHeight
+        radius: 18
+        opacity: 0.0
+        color: Colors.menuGlassBg
+        border.color: Qt.rgba(1, 1, 1, 0.22)
+        border.width: 1
 
-        Item {
-            id: animWrapper
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: calendarWin.cardWidth
-            height: calendarWin.cardHeight
+        transform: [
+            Scale {
+                id: cardScale
+                origin.x: glassCard.width / 2
+                origin.y: 0
+                xScale: 0.78
+                yScale: 0.35
+            },
+            Translate {
+                y: glassCard.yOffset
+            }
+        ]
 
-            // Slides down out of the top bar while unrolling
-            y: 8 - (1.0 - calendarWin.dropProgress) * 45
-            opacity: Math.max(0.0, Math.min(1.0, calendarWin.dropProgress * 1.8))
+        // Soft borderless top catch-light sheen
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: Math.max(1, parent.radius - 1)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.10) }
+                GradientStop { position: 0.42; color: Qt.rgba(1, 1, 1, 0.02) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
 
-            transform: [
-                Scale {
-                    origin.x: animWrapper.width / 2
-                    origin.y: 0
-                    // Liquid drop stretch: narrow droplet at start, blooms out with Caelestia spring
-                    xScale: Math.max(0.18, 0.18 + 0.82 * calendarWin.dropProgress)
-                    yScale: Math.max(0.30, Math.pow(Math.max(0.001, calendarWin.dropProgress), 0.65))
+        HoverHandler {
+            onHoveredChanged: {
+                if (!AppState.calendarOpen) return
+                if (hovered) {
+                    AppState.cancelCalendarClose()
+                } else {
+                    AppState.scheduleCalendarClose()
                 }
-            ]
+            }
+        }
 
-            // Outer Glass Card
-            Rectangle {
-                id: card
-                anchors.fill: parent
-                // Morphs from a round pill droplet into the 14px rounded rectangle
-                radius: Math.max(14, Math.min(width / 2, 14 + (width / 2 - 14) * Math.max(0.0, 1.0 - calendarWin.dropProgress)))
-                color: Colors.glassBg
-                border.color: "whitesmoke"
-                border.width: 1
-
-                HoverHandler {
-                    onHoveredChanged: {
-                        if (hovered) {
-                            AppState.cancelCalendarClose()
-                        } else {
-                            AppState.scheduleCalendarClose()
-                        }
-                    }
-                }
-
-                Column {
-                    id: col
-                    anchors.centerIn: parent
-                    spacing: 6
-                    opacity: Math.max(0.0, Math.min(1.0, (calendarWin.dropProgress - 0.2) / 0.8))
+        Column {
+            id: col
+            anchors.centerIn: parent
+            spacing: 6
 
                     // ── Top Header Pill (< Month >   < Year >) ──
                     Rectangle {
                         id: headerPill
                         width: gridContent.implicitWidth + 8
                         height: 28
-                        radius: height / 2.5
-                        color: Colors.glassBg
-                        border.color: "whitesmoke"
+                        radius: 10
+                        color: Colors.menuSurfaceBg
+                        border.color: Colors.menuInnerBorder
                         border.width: 1
 
                         Row {
@@ -157,8 +191,8 @@ PopupWindow {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "<"
-                                        color: mPrevMa.containsMouse ? "#ffffff" : Colors.textMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        color: mPrevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -175,16 +209,17 @@ PopupWindow {
                                         horizontalAlignment: Text.AlignHCenter
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: calendarWin.monthName(calendarWin.viewMonth)
-                                        color: Colors.textPrimary
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        color: Colors.menuTextPrimary
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 13
+                                        font.bold: true
                                     }
 
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: ">"
-                                        color: mNextMa.containsMouse ? "#ffffff" : Colors.textMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        color: mNextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -217,8 +252,8 @@ PopupWindow {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "<"
-                                        color: yPrevMa.containsMouse ? "#ffffff" : Colors.textMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        color: yPrevMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -233,16 +268,17 @@ PopupWindow {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: String(calendarWin.viewYear)
-                                        color: Colors.textPrimary
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        color: Colors.menuTextPrimary
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 13
+                                        font.bold: true
                                     }
 
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: ">"
-                                        color: yNextMa.containsMouse ? "#ffffff" : Colors.textMuted
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        color: yNextMa.containsMouse ? Colors.menuTextPrimary : Colors.menuTextMuted
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 11
                                         font.bold: true
                                         MouseArea {
@@ -267,9 +303,9 @@ PopupWindow {
                         Rectangle {
                             width: dayGrid.implicitWidth + 8
                             height: 24
-                            radius: height / 2.5
-                            color: Colors.glassBg
-                            border.color: "whitesmoke"
+                            radius: 10
+                            color: Colors.menuSurfaceBg
+                            border.color: Colors.menuInnerBorder
                             border.width: 1
 
                             Grid {
@@ -287,8 +323,8 @@ PopupWindow {
                                         Text {
                                             anchors.centerIn: parent
                                             text: modelData
-                                            color: Colors.textMuted
-                                            font.family: "JetBrains Mono Nerd Font"
+                                            color: Colors.menuTextMuted
+                                            font.family: Vars.fontFamily
                                             font.pixelSize: 11
                                         }
                                     }
@@ -341,11 +377,11 @@ PopupWindow {
                                         anchors.centerIn: parent
                                         width: 28
                                         height: 22
-                                        radius: height / 2.5
-                                        color: dayCell.isToday 
-                                            ? Qt.rgba(1, 1, 1, 0.22)
-                                            : (cellHover.hovered ? Colors.glassBg : "transparent")
-                                        border.color: dayCell.isToday ? "whitesmoke" : "transparent"
+                                        radius: height / 2
+                                        color: dayCell.isToday
+                                            ? Colors.macBlue
+                                            : (cellHover.hovered ? Colors.menuSurfaceHoverBg : "transparent")
+                                        border.color: dayCell.isToday ? Qt.rgba(1, 1, 1, 0.22) : "transparent"
                                         border.width: 1
                                     }
 
@@ -353,11 +389,11 @@ PopupWindow {
                                         anchors.centerIn: parent
                                         text: String(modelData.day)
                                         color: {
-                                            if (dayCell.isToday) return Colors.textPrimary
-                                            if (!modelData.isCurrentMonth) return Qt.rgba(0.7, 0.7, 0.7, 0.35)
-                                            return Colors.textPrimary
+                                            if (dayCell.isToday) return "#ffffff"
+                                            if (!modelData.isCurrentMonth) return Colors.menuTextTertiary
+                                            return Colors.menuTextPrimary
                                         }
-                                        font.family: "JetBrains Mono Nerd Font"
+                                        font.family: Vars.fontFamily
                                         font.pixelSize: 12
                                         font.bold: dayCell.isToday
                                     }
@@ -372,5 +408,3 @@ PopupWindow {
                 }
             }
         }
-    }
-}

@@ -9,4 +9,5 @@ Scope {
     Bar { id: bar }
     LowBattWarning {}
     CalendarPopup { anchorWindow: bar }
+    Menu_win { anchorWindow: bar }
 }
